@@ -1662,6 +1662,132 @@ TOPICS.push(
   }}
 );
 
+// ===================== EXPANSION PACK v4 (IXL / EXAM DEPTH & VISUAL SVGs) =====================
+function lShapeSVG(W, H, w1, h1) {
+  const sc = Math.min(200 / W, 130 / H), wd = W * sc, ht = H * sc, cw = w1 * sc, ch = h1 * sc;
+  const x = 170 - wd / 2, y = 100 - ht / 2;
+  const pts = `${x},${y} ${x + wd - cw},${y} ${x + wd - cw},${y + ch} ${x + wd},${y + ch} ${x + wd},${y + ht} ${x},${y + ht}`;
+  return `<svg viewBox="0 0 340 205" class="fig">
+    <polygon points="${pts}" fill="#ffe08a" stroke="#2d2357" stroke-width="3"/>
+    <text x="${x + wd / 2}" y="${y + ht + 22}" text-anchor="middle" font-size="16" font-weight="bold">${W} cm</text>
+    <text x="${x - 8}" y="${y + ht / 2 + 5}" text-anchor="end" font-size="16" font-weight="bold">${H} cm</text>
+    <text x="${x + wd - cw / 2}" y="${y + ch - 6}" text-anchor="middle" font-size="14" font-weight="bold" fill="#e74c3c">${w1} cm</text>
+    <text x="${x + wd - cw + 6}" y="${y + ch / 2 + 4}" text-anchor="start" font-size="14" font-weight="bold" fill="#e74c3c">${h1} cm</text>
+  </svg>`;
+}
+
+function borderSVG(W, H, w1, h1) {
+  const sc = Math.min(210 / W, 130 / H), wd = W * sc, ht = H * sc, iw = w1 * sc, ih = h1 * sc;
+  const x = 170 - wd / 2, y = 95 - ht / 2, ix = 170 - iw / 2, iy = 95 - ih / 2;
+  return `<svg viewBox="0 0 340 200" class="fig">
+    <rect x="${x}" y="${y}" width="${wd}" height="${ht}" fill="#ff8fb1" stroke="#2d2357" stroke-width="3"/>
+    <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="#fff" stroke="#2d2357" stroke-width="2.5"/>
+    <text x="170" y="${y + ht + 22}" text-anchor="middle" font-size="15" font-weight="bold">${W} m × ${H} m</text>
+    <text x="170" y="${iy + ih / 2 + 5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f6fb2">${w1} m × ${h1} m</text>
+  </svg>`;
+}
+
+function netSVG(type) {
+  // 0: cube cross net, 1: triangular prism net, 2: square pyramid net
+  const st = 'fill="#c9f2d8" stroke="#2d2357" stroke-width="2.5"';
+  if (type === 0) {
+    return `<svg viewBox="0 0 260 180" class="fig">
+      <rect x="75" y="15" width="36" height="36" ${st}/><rect x="75" y="51" width="36" height="36" ${st}/>
+      <rect x="75" y="87" width="36" height="36" ${st}/><rect x="75" y="123" width="36" height="36" ${st}/>
+      <rect x="39" y="51" width="36" height="36" ${st}/><rect x="111" y="51" width="36" height="36" ${st}/>
+    </svg>`;
+  }
+  if (type === 1) {
+    return `<svg viewBox="0 0 260 180" class="fig">
+      <rect x="65" y="55" width="40" height="70" ${st}/><rect x="105" y="55" width="40" height="70" ${st}/><rect x="145" y="55" width="40" height="70" ${st}/>
+      <polygon points="105,55 145,55 125,20" ${st}/><polygon points="105,125 145,125 125,160" ${st}/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 240 190" class="fig">
+    <rect x="95" y="70" width="50" height="50" ${st}/>
+    <polygon points="95,70 145,70 120,25" ${st}/><polygon points="95,120 145,120 120,165" ${st}/>
+    <polygon points="95,70 95,120 50,95" ${st}/><polygon points="145,70 145,120 190,95" ${st}/>
+  </svg>`;
+}
+
+// --- P1 & P2 Extra Exam Styles ---
+EXT('mo1', [
+  {lv:2, tag:'mo1_octo', f(){const bal=R(15,45),fare=R(4,12);
+    return Q(`八達通卡原有 $${bal}，搭港鐵用了 $${fare}，卡內還剩多少錢？`,`An Octopus card has $${bal}. A train ride costs $${fare}. How much is left on the card?`,'',
+      CH(bal-fare,[bal+fare,bal-fare+1,bal-fare-1],M$),`$${bal} − $${fare} = $${bal-fare}`)}},
+  {lv:3, tag:'mo1_afford', f(){const p=R(15,28),have=R(8,p-3);
+    return Q(`玩具車賣 $${p}，小明只有 $${have}，還差多少錢才夠買？`,`A toy car costs $${p}. Siu Ming has $${have}. How much more money does he need?`,'',
+      CH(p-have,[p+have,p-have+1,have],M$),`$${p} − $${have} = $${p-have}`)}}
+]);
+
+EXT('tm2', [
+  {lv:2, tag:'tm2_act_dur', f(){const h=R(8,11),m1=pick([0,15,30]),du=pick([25,35,40,45]),tot=m1+du,h2=h+Math.floor(tot/60),m2=tot%60;
+    return Q(`數學課在 ${jT(h,m1)} 開始，上課 ${du} 分鐘，幾點下課？`,`Maths starts at ${jT(h,m1)} and lasts ${du} minutes. What time does it end?`,jClock(h,m1),
+      OPT(jT(h2,m2),jT(h,m1),jT(h2,(m2+15)%60),jT((h2%12)+1,m2)),[`${jT(h,m1)} 加 ${du} 分鐘 = ${jT(h2,m2)}`,`${jT(h,m1)} + ${du} min = ${jT(h2,m2)}`])}}
+]);
+
+// --- P3 & P4 Extra Exam Styles ---
+EXT('wt3', [
+  {lv:2, tag:'wt3_diff_unit', f(){const kg=R(2,5),g=R(2,8)*100,diff=kg*1000-g;
+    return Q(`西瓜重 ${kg} kg，哈密瓜重 ${g} g，兩者相差多少 g？（注意單位）`,`A watermelon weighs ${kg} kg and a melon weighs ${g} g. What is the difference in g?`,'',
+      CH(diff,[kg*100-g,kg+g,diff+100],' g'),[`先把 ${kg} kg 化成 ${kg*1000} g；${kg*1000} − ${g} = ${diff} g`,`Convert ${kg} kg = ${kg*1000} g first; ${kg*1000} − ${g} = ${diff} g`])}}
+]);
+
+EXT('peri', [
+  {lv:3, tag:'peri_lshape_vis', f(){const W=R(9,15),H=R(7,12),w1=R(3,5),h1=R(2,4),A=W*H-w1*h1;
+    return Q('求這個 L 形圖形的面積。','Find the area of this L-shape.',lShapeSVG(W,H,w1,h1),
+      CH(A,[W*H,W*H+w1*h1,2*(W+H)],' cm²'),[`填補法：大長方形 ${W} × ${H} = ${W*H}，減去缺口 ${w1} × ${h1} = ${w1*h1} → ${A} cm²`,`Big rectangle ${W} × ${H} = ${W*H} minus cutout ${w1} × ${h1} = ${w1*h1} → ${A} cm²`])}},
+  {lv:3, tag:'peri_border_vis', f(){const W=R(10,16),H=R(8,12),w1=W-4,h1=H-4,A=W*H-w1*h1;
+    return Q('花圃周圍鋪了一條小路（粉紅色部分），求小路的面積。','Find the area of the pink path around the garden.',borderSVG(W,H,w1,h1),
+      CH(A,[W*H,w1*h1,A+10],' m²'),[`外圍面積 ${W} × ${H} = ${W*H} m²，減去中間花圃 ${w1} × ${h1} = ${w1*h1} m² → ${A} m²`,`Outer ${W} × ${H} = ${W*H} m² minus inner ${w1} × ${h1} = ${w1*h1} m² → ${A} m²`])}}
+]);
+
+// --- P5 & P6 Extra Exam Styles ---
+EXT('solid5', [
+  {lv:2, tag:'sol5_net_vis', f(){const t=R(0,2),ans=[w('正方體','Cube'),w('三角柱','Triangular prism'),w('四角錐','Square-based pyramid')][t];
+    return Q('這個摺紙圖樣可以摺成什麼立體？','Which 3D shape does this net fold into?',netSVG(t),
+      OPT(ans,w('正方體','Cube'),w('三角柱','Triangular prism'),w('四角錐','Square-based pyramid'),w('圓柱','Cylinder')),
+      [`數一數面的形狀和數量 → ${ans}`,`Count the faces and their shapes → ${ans}`])}}
+]);
+
+EXT('spd', [
+  {lv:3, tag:'spd_meet', f(){const v1=R(40,60),v2=R(30,50),t=R(2,4),dist=(v1+v2)*t;
+    return Q(`甲、乙兩車同時從相距 ${dist} km 的兩地相向而行，甲車速率 ${v1} km/h，乙車速率 ${v2} km/h，多少小時後相遇？`,
+      `Two cars start ${dist} km apart and drive towards each other at ${v1} km/h and ${v2} km/h. After how many hours do they meet?`,'',
+      CH(t,[Math.round(dist/v1),t+1,t+2],x=>x+' '+w('小時','hours')),
+      [`兩車每小時共行 ${v1} + ${v2} = ${v1+v2} km；${dist} ÷ ${v1+v2} = ${t} 小時`,`Combined speed = ${v1} + ${v2} = ${v1+v2} km/h; ${dist} ÷ ${v1+v2} = ${t} hours`])}}
+]);
+
+// --- New Curriculum Topics ---
+TOPICS.push(
+  {id:'pic2', g:2, ic:'📊', zh:'象形圖', en:'Pictograms', gen(d){
+    const it=pick(XSETS),unit=d===1?1:pick([2,5]),cnt=it.map(()=>R(1,6)),vals=cnt.map(x=>x*unit),j=R(0,3);
+    const vis=`<div style="text-align:left;display:inline-block;font-size:18px;line-height:1.7">${it.map((x,i)=>`${w(x[1],x[2])}：${x[0].repeat(cnt[i])}`).join('<br>')}</div><div class="qen">${w(`每個圖案代表 ${unit} 人`,`Each symbol = ${unit} people`)}</div>`;
+    if(Math.random()<.5){
+      return {tag:'pic2_read',...Q(`喜歡${it[j][1]}的有多少人？`,`How many people like ${it[j][2]}?`,vis,
+        CH(vals[j],[cnt[j],vals[j]+unit,vals[j]-unit]),[`${cnt[j]} 個圖案 × ${unit} = ${vals[j]} 人`,`${cnt[j]} symbols × ${unit} = ${vals[j]} people`])};
+    }
+    const tot=vals.reduce((a,b)=>a+b,0);
+    return {tag:'pic2_tot',...Q('一共有多少人？','How many people altogether?',vis,
+      CH(tot,[cnt.reduce((a,b)=>a+b,0),tot+unit,tot-unit]),[`共有 ${cnt.reduce((a,b)=>a+b,0)} 個圖案 × ${unit} = ${tot} 人`,`${cnt.reduce((a,b)=>a+b,0)} symbols × ${unit} = ${tot} people`])};
+  }},
+  {id:'rom4', g:4, ic:'🏛️', zh:'羅馬數字', en:'Roman numerals', gen(d){
+    const pairs=d===1?[[4,'IV'],[6,'VI'],[9,'IX'],[11,'XI'],[14,'XIV'],[19,'XIX'],[20,'XX']]
+      :d===2?[[24,'XXIV'],[29,'XXIX'],[35,'XXXV'],[40,'XL'],[44,'XLIV'],[49,'XLIX'],[50,'L']]
+      :[[58,'LVIII'],[64,'LXIV'],[79,'LXXIX'],[85,'LXXXV'],[90,'XC'],[94,'XCIV'],[99,'XCIX']];
+    const [num,rom]=pick(pairs),allR=shuffle(pairs.map(x=>x[1])).slice(0,4);
+    if(!allR.includes(rom))allR[0]=rom;
+    if(Math.random()<.5){
+      return {tag:'rom4_n2r',...Q(`把 ${num} 寫成羅馬數字。`,`Write ${num} in Roman numerals.`,big(num),OPT(rom,...allR),
+        ['I=1, V=5, X=10, L=50, C=100（左減右加）','I=1, V=5, X=10, L=50, C=100 (subtract when smaller is on the left)'])};
+    }
+    return {tag:'rom4_r2n',...Q(`羅馬數字 ${rom} 代表多少？`,`What number is ${rom}?`,big(rom),CH(num,[num+1,num-1,num+10]),
+      [`${rom} = ${num}`,`${rom} = ${num}`])};
+  }}
+);
+
+
+  
 // ===================== MIXED REVISION (one per grade) =====================
 for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`,en:`P${g} mixed revision`,
   gen(d){return pick(TOPICS.filter(t=>t.g===g&&!t.id.startsWith('rev'))).gen(d)}});
@@ -1869,9 +1995,22 @@ function answer(i,btn){
     if(G.arrive&&q.capOf===G.arrive&&!S.cap[q.capOf]){S.cap[q.capOf]=1;confetti();toast('🛂 '+w('護照蓋印！','Passport stamped!'))}}
   else{G.streak=0;btn.classList.add('no');beep(false);
     $('#choices').querySelectorAll('.ch').forEach(b=>{if(String(q.c[+b.dataset.i])===String(q.a))b.classList.add('ok')});
-    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓提示！',"That's OK, read the tip!")}
+    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓解題步驟！',"That's OK, check the step-by-step guide!")}
   $('#combo').textContent=G.streak>=2?'🔥'+G.streak:'';$('#gTok').textContent='🪙 '+S.tok;
-  $('#tip').innerHTML=(ok?'✅ ':'💡 ')+fmt(tipT(q.tip));
+  const rawTip = tipT(q.tip);
+  if (ok) {
+    $('#tip').innerHTML = '✅ ' + fmt(rawTip);
+  } else {
+    // LVG Visual Step-by-Step Worked Example Card
+    const steps = String(rawTip).split(/[；;]/).map(s => s.trim()).filter(Boolean);
+    const stepHtml = steps.map((st, idx) => `<div style="margin:4px 0"><b>${w('步驟','Step')} ${idx+1}:</b> ${fmt(st)}</div>`).join('');
+    $('#tip').innerHTML = `<div style="background:rgba(255,255,255,.95);color:#2d2357;border-radius:18px;padding:14px 18px;text-align:left;max-width:560px;margin:0 auto;box-shadow:0 4px 0 rgba(0,0,0,.15)">
+      <div style="font-size:16px;color:#1f6fb2;margin-bottom:6px">📘 ${w('解題小教室 (LVG)','Step-by-Step Guide (LVG)')}</div>
+      ${stepHtml}
+      <div style="margin-top:8px;padding-top:6px;border-top:2px dashed #cce3fa;color:#2fb36b">✔ ${w('正確答案','Correct Answer')}: <b>${fmt(q.a)}</b></div>
+    </div>`;
+  }
+
   G.i++;save();$('#bar').style.width=(G.i/G.n*100)+'%';
   if(ok)G.tm=setTimeout(nextQ,1500);
   else{const n=$('#next');n.textContent=(G.i>=G.n?(G.arrive?w('入境','Enter'):w('看結果','Results')):w('下一題','Next'))+' ▶';n.style.display='block'}
