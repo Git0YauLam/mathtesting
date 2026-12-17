@@ -1535,6 +1535,131 @@ TOPICS.push(
   const t=inc.indexOf(Math.max(...inc)),f=i=>w(`${i+1} 月至 ${i+2} 月`,`${MON[i]} to ${MON[i+1]}`);
   return Q(`哪兩個月之間${T[0]}上升得最多？`,`Between which two months did the ${T[1]} rise the most?`,V,OPT(f(t),...shuffle([0,1,2,3,4]).map(f)),['找向上最斜的一段線','Find the steepest upward line'])}},
 );
+// ===================== EXPANSION PACK v3 (MEGA EXAM BANK & SCENARIOS) =====================
+const SCEN = {
+  cut: () => pick([
+    ['一條絲帶長', 'm，每段剪', 'm，最多可以剪成多少段？', 'A ribbon is', 'm long. Each piece is', 'm. How many pieces?'],
+    ['一條木條長', 'm，每段鋸成', 'm，最多可以鋸成多少段？', 'A wooden plank is', 'm long. Each piece is', 'm. How many pieces?'],
+    ['一卷電線長', 'm，每段剪出', 'm，最多可以剪出多少段？', 'A roll of wire is', 'm long. Each piece is', 'm. How many pieces?'],
+    ['一匹布長', 'm，每件衫用布', 'm，最多可以做多少件衫？', 'A roll of cloth is', 'm long. Each shirt needs', 'm. How many shirts?']
+  ]),
+  pour: () => pick([
+    ['果汁', '個杯，每杯有多少升？', 'juice', 'cups. How much in each cup?'],
+    ['牛奶', '個瓶，每瓶有多少升？', 'milk', 'bottles. How much in each bottle?'],
+    ['豆漿', '個碗，每碗有多少升？', 'soy milk', 'bowls. How much in each bowl?'],
+    ['檸檬茶', '個水壺，每個水壺有多少升？', 'lemon tea', 'jugs. How much in each jug?']
+  ]),
+  pack: () => pick([
+    ['曲奇', '塊，每盒裝', '塊，最少要多少個盒？', 'cookies are packed', 'per box. Least boxes needed?'],
+    ['蛋撻', '個，每盒裝', '個，最少要多少個盒？', 'egg tarts are packed', 'per box. Least boxes needed?'],
+    ['蘋果', '個，每袋裝', '個，最少要多少個袋？', 'apples are packed', 'per bag. Least bags needed?'],
+    ['童軍', '人，每帳篷住', '人，最少要多少個帳篷？', 'scouts sleep', 'per tent. Least tents needed?']
+  ])
+};
+
+// --- P1 & P2 Extra Exam Styles ---
+EXT('as1', [
+  {lv:2, tag:'as1_diff_more', f(){const a=R(8,18),b=R(2,a-2),k=KID();
+    return Q(`${k[0]}有 ${a} 粒糖，妹妹比他少 ${b} 粒。妹妹有多少粒？`,`${k[1]} has ${a} sweets. Sister has ${b} fewer. How many does sister have?`,'',
+      CH(a-b,[a+b,b,a-b+1]),`${a} − ${b} = ${a-b}`)}},
+  {lv:3, tag:'as1_3add', f(){const a=R(2,7),b=R(2,7),c=R(2,6);
+    return Q('計一計','Add all three',big(`${a} + ${b} + ${c} = ?`),CH(a+b+c,[a+b,a+b+c+1,a+b+c-1]),`${a} + ${b} = ${a+b}，再加 ${c} = ${a+b+c}`)}}
+]);
+
+EXT('mul2', [
+  {lv:2, tag:'mul2_story_grp', f(){const g=R(3,8),n=pick([2,3,4,5,10]),it=pick([
+    ['碟','隻餃子','plates','dumplings'],['盒','枝顏色筆','boxes','colour pencils'],['袋','個橙','bags','oranges'],['輛單車','個輪子','bicycles','wheels']
+  ]);
+    return Q(`有 ${g} ${it[0]}，每${it[0]}有 ${n} ${it[1]}，共有多少${it[1]}？`,`There are ${g} ${it[2]} with ${n} ${it[3]} each. How many ${it[3]} altogether?`,'',
+      CH(g*n,[g+n,g*n+n,g*n-n]),`${n} × ${g} = ${g*n}`)}},
+  {lv:3, tag:'mul2_twostep', f(){const a=R(2,6),b=R(3,8),c=R(2,15);
+    return Q(`媽媽買了 ${a} 盒蛋，每盒 ${b} 隻，煮早餐用了 ${c} 隻，還剩多少隻？`,`Mum buys ${a} boxes of ${b} eggs and uses ${c} for breakfast. How many eggs are left?`,'',
+      CH(a*b-c,[a*b+c,a*b,a+b-c]),`${a} × ${b} = ${a*b}；${a*b} − ${c} = ${a*b-c}`)}}
+]);
+
+// --- P3 & P4 Extra Exam Styles ---
+EXT('md4', [
+  {lv:2, tag:'md4_pack_ceil', f(){const b=pick([4,6,8,9]),q=R(6,18),r=R(1,b-1),n=b*q+r,sc=SCEN.pack();
+    return Q(`有 ${sc[0]} ${n} ${sc[1]} ${b} ${sc[2]}`,`${n} ${sc[3]} ${b} ${sc[4]}`,'',
+      CH(q+1,[q,q+2,r]),[`${n} ÷ ${b} = ${q} 餘 ${r}，餘下的也要裝好，所以要 ${q+1} 個`,`${n} ÷ ${b} = ${q} R ${r}. Leftovers need a container too: ${q+1}`])}},
+  {lv:3, tag:'md4_cut_floor', f(){const b=pick([6,7,8,9,12]),q=R(8,22),r=R(1,b-1),n=b*q+r,sc=SCEN.cut();
+    return Q(`${sc[0]} ${n} cm，每段剪 ${b} cm，最多可以剪成多少段？`,`${sc[3]} ${n} cm long. Each piece is ${b} cm. How many pieces?`,'',
+      CH(q,[q+1,q-1,r]),[`${n} ÷ ${b} = ${q} 餘 ${r}，餘下的 ${r} cm 不夠再剪一段`,`${n} ÷ ${b} = ${q} R ${r}. The ${r} cm left is not enough for another piece`])}},
+  {lv:3, tag:'md4_assoc', f(){const a=pick([25,50]),b=a===25?4:2,c=R(13,49);
+    return Q('用速算法計算','Multiply smartly',big(`${a} × ${c} × ${b} = ?`),CH(a*b*c,[a*c+b,a*b*c+100,a*b*c-100]),
+      [`先計 ${a} × ${b} = ${a*b}，再乘 ${c} = ${a*b*c}`,`Do ${a} × ${b} = ${a*b} first, then × ${c} = ${a*b*c}`])}}
+]);
+
+EXT('peri', [
+  {lv:2, tag:'peri_wire', f(){const W=R(6,14),H=R(3,W-1),P=2*(W+H),s=P/4;
+    if(P%4!==0)throw 0;
+    return Q(`用一條鐵線剛好圍成一個長 ${W} cm、闊 ${H} cm 的長方形。如果改圍成一個正方形，正方形的邊長是多少？`,
+      `A wire makes a ${W} cm × ${H} cm rectangle. If reshaped into a square, what is the square's side length?`,'',
+      CH(s,[P,W+H,s+2],' cm'),[`鐵線長 = (${W} + ${H}) × 2 = ${P} cm；正方形邊長 = ${P} ÷ 4 = ${s} cm`,`Wire = (${W} + ${H}) × 2 = ${P} cm; square side = ${P} ÷ 4 = ${s} cm`])}},
+  {lv:3, tag:'peri_lshape', f(){const W=R(8,14),H=R(6,10),w1=R(2,4),h1=R(2,3),A=W*H-w1*h1;
+    return Q(`大長方形長 ${W} cm、闊 ${H} cm，從中剪去一個長 ${w1} cm、闊 ${h1} cm 的小長方形，剩下部分面積是多少？`,
+      `A ${w1} cm × ${h1} cm rectangle is cut out of a ${W} cm × ${H} cm rectangle. What is the remaining area?`,'',
+      CH(A,[W*H,W*H+w1*h1,A+w1],' cm²'),`${W} × ${H} − ${w1} × ${h1} = ${W*H} − ${w1*h1} = ${A} cm²`)}}
+]);
+
+// --- P5 & P6 Extra Exam Styles ---
+EXT('fdiv', [
+  {lv:1, tag:'fdiv_pour', f(){const[a,b]=xfr(6),n=R(2,5),k=KID(),sc=SCEN.pour();
+    return Q(`${k[0]}把 ${a}/${b} L ${sc[0]}平均倒入 ${n} ${sc[1]}`,`${k[1]} pours ${a}/${b} L of ${sc[2]} equally into ${n} ${sc[3]}`,'',
+      CHF(a,b*n,[[a*n,b],[a,b+n],[n,a*b]],' L'),`${a}/${b} ÷ ${n} = ${a}/${b} × 1/${n} = ${XF(a,b*n)} L`)}},
+  {lv:2, tag:'fdiv_cut_story', f(){const[c,e]=xfr(6),N=c*R(2,5),ans=N*e/c,sc=SCEN.cut();
+    return Q(`${sc[0]} ${N} ${sc[1]} ${c}/${e} ${sc[2]}`,`${sc[3]} ${N} ${sc[4]} ${c}/${e} ${sc[5]}`,'',
+      CH(ans,[xr(N*c/e),ans+1,N]),`${N} ÷ ${c}/${e} = ${N} × ${e}/${c} = ${ans}`)}},
+  {lv:3, tag:'fdiv_rem_pack', f(){const[c,e]=xfr(5),N=c*R(2,4)+1,q=Math.floor(N*e/c);
+    return Q(`有 ${N} kg 麵粉，每袋裝 ${c}/${e} kg，最多可以裝滿多少袋？`,`There is ${N} kg of flour. Each bag holds ${c}/${e} kg. How many full bags can be filled?`,'',
+      CH(q,[q+1,q-1,N]),[`${N} ÷ ${c}/${e} = ${XF(N*e,c)}，取整數部分 = ${q} 袋`,`${N} ÷ ${c}/${e} = ${XF(N*e,c)}, whole bags = ${q}`])}}
+]);
+
+EXT('pct', [
+  {lv:2, tag:'pct_remain', f(){const N=R(4,12)*20,p=pick([15,20,25,30,35,40]),rem=N*(100-p)/100,k=KID();
+    return Q(`一本書有 ${N} 頁，${k[0]}已看了 ${p}%，還有多少頁未看？`,`A book has ${N} pages. ${k[1]} read ${p}%. How many pages are left?`,'',
+      CH(rem,[N*p/100,N-p,rem+10]),[`未看佔 100% − ${p}% = ${100-p}%；${N} × ${100-p}% = ${rem} 頁`,`Left: 100% − ${p}% = ${100-p}%; ${N} × ${100-p}% = ${rem} pages`])}},
+  {lv:3, tag:'pct_profit', f(){const cost=R(4,15)*20,p=pick([10,20,25,50]),sell=cost*(100+p)/100;
+    return Q(`玩具來貨價 $${cost}，店東以盈利 ${p}% 售出，售價是多少？`,`A toy costs $${cost} and is sold at a ${p}% profit. What is the selling price?`,'',
+      CH(sell,[cost*p/100,cost*(100-p)/100,cost+p],M$),`$${cost} × (1 + ${p}%) = $${sell}`)}}
+]);
+
+// --- Brand New Exam Topics Across Grades ---
+TOPICS.push(
+  {id:'sym5', g:5, ic:'🦋', zh:'對稱圖形', en:'Symmetry', gen(d){
+    const F=[
+      ['正方形有多少條對稱軸？','How many lines of symmetry does a square have?','4',['2','1','0']],
+      ['長方形（非正方形）有多少條對稱軸？','How many lines of symmetry does a non-square rectangle have?','2',['4','1','0']],
+      ['等邊三角形有多少條對稱軸？','How many lines of symmetry does an equilateral triangle have?','3',['1','2','6']],
+      ['圓形有多少條對稱軸？','How many lines of symmetry does a circle have?',w('無限多條','Infinitely many'),['1','2','4']],
+      ['平行四邊形（一般）有多少條對稱軸？','How many lines of symmetry does a general parallelogram have?','0',['2','1','4']],
+      ['等腰三角形有多少條對稱軸？','How many lines of symmetry does an isosceles triangle have?','1',['2','3','0']]
+    ];
+    const idx=R(0,d===1?2:5),f=F[idx];
+    return {tag:'sym5_'+idx,...Q(f[0],f[1],'',OPT(f[2],...f[3]),[`答案：${f[2]}`,`Answer: ${f[2]}`])};
+  }},
+  {id:'area6', g:6, ic:'🟢', zh:'圓面積', en:'Area of circles', gen(d){
+    const r=R(2,d===1?8:15),pi='（π = 3.14）',pe=' (π = 3.14)',cm2=x=>x+' cm²';
+    if(d===1||Math.random()<.5){
+      const A=xr(3.14*r*r);
+      return {tag:'area6_r',...Q(`圓的半徑是 ${r} cm，面積是多少？${pi}`,`A circle has radius ${r} cm. What is its area?${pe}`,circleSVG(r+' cm',true),
+        CH(A,[xr(6.28*r),xr(3.14*r),xr(3.14*r*2)],cm2),`3.14 × ${r} × ${r} = ${A} cm²`)};
+    }
+    const dia=r*2,A=xr(3.14*r*r);
+    return {tag:'area6_d',...Q(`圓的直徑是 ${dia} cm，面積是多少？${pi}`,`A circle has diameter ${dia} cm. What is its area?${pe}`,circleSVG(dia+' cm',false),
+      CH(A,[xr(3.14*dia*dia),xr(3.14*dia),xr(6.28*r)],cm2),[`半徑 = ${dia} ÷ 2 = ${r} cm；面積 = 3.14 × ${r} × ${r} = ${A} cm²`,`Radius = ${dia} ÷ 2 = ${r} cm; area = 3.14 × ${r} × ${r} = ${A} cm²`])};
+  }},
+  {id:'vol6', g:6, ic:'🛢️', zh:'柱體體積與容量', en:'Prisms & capacity', gen(d){
+    const B=R(15,50),h=R(4,12),V=B*h;
+    if(d===1||Math.random()<.5){
+      return {tag:'vol6_base',...Q(`角柱的底面積是 ${B} cm²，高是 ${h} cm，體積是多少？`,`A prism has base area ${B} cm² and height ${h} cm. What is its volume?`,'',
+        CH(V,[B+h,V*2,Math.round(V/2)],' cm³'),`柱體體積 = 底面積 × 高 = ${B} × ${h} = ${V} cm³`)};
+    }
+    const l=R(2,5)*10,wd=R(2,4)*10,H=R(2,4)*10,lit=R(2,Math.floor(l*wd*H/1000)-1),dep=xr(lit*1000/(l*wd));
+    return {tag:'vol6_depth',...Q(`長方體水箱長 ${l} cm、闊 ${wd} cm，倒入 ${lit} L 水後，水深是多少 cm？`,`A tank is ${l} cm × ${wd} cm. ${lit} L of water is poured in. What is the water depth in cm?`,'',
+      CH(dep,[dep*10,lit/(l*wd),dep+5],' cm'),[`${lit} L = ${lit*1000} cm³；水深 = ${lit*1000} ÷ (${l} × ${wd}) = ${dep} cm`,`${lit} L = ${lit*1000} cm³; depth = ${lit*1000} ÷ (${l} × ${wd}) = ${dep} cm`])};
+  }}
+);
 
 // ===================== MIXED REVISION (one per grade) =====================
 for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`,en:`P${g} mixed revision`,
@@ -1661,7 +1786,12 @@ function openBag(){
 
 // ========== game ==========
 function startBoss(){startRound(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id),2,true)}
-function startRound(ids,mult,boss,o={}){G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null};show('game');loadQ()}
+function startRound(ids,mult,boss,o={}){
+  // Track style counts (max 2 per set) and exact question text to prevent duplicates
+  G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null,styleCounts:{},askedTexts:new Set()};
+  show('game');
+  loadQ();
+}
 function nextTid(){
   if(!G.deck.length){
     G.deck=shuffle(G.ids);
@@ -1672,12 +1802,48 @@ function nextTid(){
 }
 function makeQ(){
   const tid0=G.arrive?'geo':nextTid();
-  for(let t=0;t<30;t++){try{let q,tid;
-    if(G.arrive){const c=C.find(x=>x.id===G.arrive);q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);tid='geo'}
-    else{const tp=TOPICS.find(x=>x.id===(t<15?tid0:pick(G.ids)));if(!tp)continue;q=tp.gen(S.diff);tid=tp.id}
-    q.tid=tid;const cs=q.c.map(String);if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length)return q}catch(e){console.error(e)}}
+  let fallbackQ=null;
+  // Try up to 60 times to find a question whose style hasn't appeared twice yet
+  for(let t=0;t<60;t++){
+    try{
+      let q,tid;
+      if(G.arrive){
+        const c=C.find(x=>x.id===G.arrive);
+        q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);
+        tid='geo';
+      } else {
+        const tp=TOPICS.find(x=>x.id===(t<40?tid0:pick(G.ids)));
+        if(!tp)continue;
+        q=tp.gen(S.diff);
+        tid=tp.id;
+      }
+      q.tid=tid;
+      const cs=q.c.map(String);
+      if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length){
+        // Normalize numbers out of prompt to detect identical question styles (e.g., "ribbon 3m, 1m each")
+        const styleKey = q.tag || (tid + '_' + q.zh.replace(/[0-9./]+/g, '#').slice(0, 22));
+        const sig = q.zh + '|' + (q.v || '');
+        const count = G.styleCounts[styleKey] || 0;
+
+        if (!fallbackQ && !G.askedTexts.has(sig)) fallbackQ = { q, styleKey, sig };
+
+        // Limit each question style to at most 2 occurrences per set
+        if (count < 2 && !G.askedTexts.has(sig)) {
+          G.styleCounts[styleKey] = count + 1;
+          G.askedTexts.add(sig);
+          return q;
+        }
+      }
+    }catch(e){console.error(e)}
+  }
+  if(fallbackQ){
+    G.styleCounts[fallbackQ.styleKey] = (G.styleCounts[fallbackQ.styleKey] || 0) + 1;
+    G.askedTexts.add(fallbackQ.sig);
+    return fallbackQ.q;
+  }
   return{zh:'計一計',en:'Add',v:big('25 + 17 = ?'),c:[40,41,42,43],a:42,tip:'25 + 17 = 42',tid:null};
 }
+
 function loadQ(){if(G.i>=G.n)return finish();G.q=makeQ();G.lock=false;renderQ()}
 function nextQ(){clearTimeout(G.tm);loadQ()}
 function renderQ(){
