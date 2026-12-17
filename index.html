@@ -1902,6 +1902,192 @@ TOPICS.push({
   }
 });
 
+// ===================== EXPANSION PACK v6 (VISUAL NUMBER LINES, COORDINATES & 3D CROSS-SECTIONS) =====================
+function numLineSVG(den, num, isDec = false) {
+  let s = `<svg viewBox="0 0 340 90" class="fig">
+    <line x1="25" y1="45" x2="315" y2="45" stroke="#2d2357" stroke-width="3"/>`;
+  const step = 290 / den;
+  for (let i = 0; i <= den; i++) {
+    const x = 25 + i * step;
+    const major = i === 0 || i === den || (isDec && i === 5);
+    s += `<line x1="${x}" y1="${major ? 32 : 38}" x2="${x}" y2="${major ? 58 : 52}" stroke="#2d2357" stroke-width="${major ? 3 : 2}"/>`;
+    if (i === 0) s += `<text x="${x}" y="76" text-anchor="middle" font-size="15" font-weight="bold">0</text>`;
+    if (i === den) s += `<text x="${x}" y="76" text-anchor="middle" font-size="15" font-weight="bold">1</text>`;
+    if (i === num) {
+      s += `<circle cx="${x}" cy="45" r="7" fill="#e74c3c"/>
+            <text x="${x}" y="22" text-anchor="middle" font-size="16" font-weight="bold" fill="#e74c3c">?</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+
+function coordGridSVG(px, py) {
+  let s = `<svg viewBox="0 0 240 240" class="shape">`;
+  for (let i = 0; i <= 5; i++) {
+    const p = 35 + i * 36;
+    s += `<line x1="35" y1="${p}" x2="215" y2="${p}" stroke="${i === 5 ? '#2d2357' : '#d0e2f5'}" stroke-width="${i === 5 ? 2.5 : 1.5}"/>`;
+    s += `<line x1="${p}" y1="35" x2="${p}" y2="215" stroke="${i === 0 ? '#2d2357' : '#d0e2f5'}" stroke-width="${i === 0 ? 2.5 : 1.5}"/>`;
+    if (i > 0) {
+      s += `<text x="${35 + i * 36}" y="232" text-anchor="middle" font-size="13" font-weight="bold">${i}</text>`;
+      s += `<text x="24" y="${215 - i * 36 + 5}" text-anchor="end" font-size="13" font-weight="bold">${i}</text>`;
+    }
+  }
+  s += `<text x="22" y="230" text-anchor="end" font-size="13" font-weight="bold">0</text>`;
+  const cx = 35 + px * 36, cy = 215 - py * 36;
+  s += `<circle cx="${cx}" cy="${cy}" r="7" fill="#e74c3c"/>
+        <text x="${cx + 10}" y="${cy - 8}" font-size="15" font-weight="bold" fill="#e74c3c">P</text>`;
+  return s + '</svg>';
+}
+
+// --- P3 & P4 Visual Number Lines & Timetable Scenarios ---
+EXT('fr3', [
+  {lv: 2, tag: 'fr3_numline', f(d) {
+    const den = pick(D(d, [[3, 4], [5, 6, 8], [6, 8, 10]])), num = R(1, den - 1);
+    return Q('數線上紅點 ? 代表哪個分數？', 'What fraction does the red dot ? show on the number line?', numLineSVG(den, num, false),
+      OPT(`${num}/${den}`, `${den - num}/${den}`, `${num}/${den + 1}`, `1/${den}`),
+      [`0 到 1 之間平均分成 ${den} 格，紅點在第 ${num} 格 → ${num}/${den}`, `0 to 1 is split into ${den} equal spaces, and ? is at step ${num} → ${num}/${den}`]);
+  }}
+], 0.1);
+
+EXT('dec4', [
+  {lv: 1, tag: 'dec4_numline', f() {
+    const num = R(1, 9), ans = rd(num / 10);
+    return Q('數線上紅點 ? 代表哪個小數？', 'What decimal does the red dot ? show on the number line?', numLineSVG(10, num, true),
+      CH(ans, [rd((10 - num) / 10), rd(num / 100), rd(ans + 0.1)], 0, 0.1),
+      [`0 到 1 之間分成 10 格，每格是 0.1；第 ${num} 格就是 ${ans}`, `0 to 1 is split into 10 parts (0.1 each); step ${num} is ${ans}`]);
+  }}
+]);
+
+EXT('tm3', [
+  {lv: 2, tag: 'tm3_timetable', f() {
+    const h = R(8, 14), m1 = pick([10, 15, 20]), wait = pick([15, 20, 25, 30]), m2 = m1 + wait;
+    return Q(`渡輪每半小時一班。小明在 ${j24(h, m1)} 到達碼頭，下一班船在 ${j24(h, m2)} 開出，他要等多少分鐘？`,
+      `A ferry leaves every 30 min. Siu Ming arrives at ${j24(h, m1)} and the next ferry leaves at ${j24(h, m2)}. How many minutes does he wait?`, '',
+      CH(wait, [m1 + m2, wait + 10, 60 - wait], jMin),
+      [`${m2} − ${m1} = ${wait} 分鐘`, `${m2} − ${m1} = ${wait} min`]);
+  }}
+]);
+
+// --- P5 & P6 Coordinate Grids, 3D Cross-Sections & Recipe Scaling ---
+TOPICS.push({
+  id: 'crd5', g: 5, ic: '📍', zh: '坐標與位置', en: 'Coordinates',
+  gen(d) {
+    const x = R(1, 5), y = R(1, 5);
+    if (x === y) return {tag: 'crd5_axis', ...Q('在坐標平面上，橫軸（左右方向）叫什麼軸？', 'On a coordinate grid, what is the horizontal (left-right) axis called?', '',
+      OPT(w('x 軸', 'x-axis'), w('y 軸', 'y-axis'), w('z 軸', 'z-axis'), w('原點', 'Origin')),
+      ['橫軸是 x 軸，縱軸是 y 軸；先讀 x，後讀 y', 'Horizontal = x-axis, vertical = y-axis. Always read (x, y)'])};
+    if (d === 1 || Math.random() < 0.65) {
+      return {tag: 'crd5_read', ...Q('圖中 P 點的坐標是什麼？', 'What are the coordinates of point P?', coordGridSVG(x, y),
+        OPT(`(${x}, ${y})`, `(${y}, ${x})`, `(${x + 1}, ${y})`, `(${x}, 0)`),
+        [`先向右數 ${x} 格（x 坐標），再向上數 ${y} 格（y 坐標）→ (${x}, ${y})`, `Go right ${x} (x-coordinate), then up ${y} (y-coordinate) → (${x}, ${y})`] )};
+    }
+    const dx = pick([1, 2]), nx = Math.min(5, x + dx);
+    return {tag: 'crd5_move', ...Q(`P 點原本在 (${x}, ${y})，向右移動 ${nx - x} 格後，新坐標是什麼？`,
+      `Point P starts at (${x}, ${y}) and moves ${nx - x} units right. What are its new coordinates?`, coordGridSVG(x, y),
+      OPT(`(${nx}, ${y})`, `(${x}, ${Math.min(5, y + (nx - x))})`, `(${y}, ${nx})`, `(${x}, ${y})`),
+      [`向右移動只改變 x 坐標：${x} + ${nx - x} = ${nx} → (${nx}, ${y})`, `Moving right changes only x: ${x} + ${nx - x} = ${nx} → (${nx}, ${y})`] )};
+  }
+});
+
+EXT('solid5', [
+  {lv: 3, tag: 'sol5_slice', f() {
+    const items = [
+      ['把一個球體切開，切面是什麼形狀？', 'When you slice a sphere, what shape is the cross-section?', w('圓形', 'Circle'), [w('正方形', 'Square'), w('三角形', 'Triangle'), w('長方形', 'Rectangle')]],
+      ['把一個圓柱體橫切（平行於底面），切面是什麼形狀？', 'Slice a cylinder parallel to its base. What shape is the cross-section?', w('圓形', 'Circle'), [w('長方形', 'Rectangle'), w('三角形', 'Triangle'), w('梯形', 'Trapezium')]],
+      ['把一個三角柱體橫切（平行於底面），切面是什麼形狀？', 'Slice a triangular prism parallel to its base. What shape is the cross-section?', w('三角形', 'Triangle'), [w('長方形', 'Rectangle'), w('圓形', 'Circle'), w('五邊形', 'Pentagon')]]
+    ];
+    const [zh, en, ans, wr] = pick(items);
+    return Q(zh, en, '', OPT(ans, ...wr), [`平行於底面切開，切面形狀和底面相同 → ${ans}`, `Slicing parallel to the base gives the same shape as the base → ${ans}`]);
+  }}
+]);
+
+EXT('rat6', [
+  {lv: 2, tag: 'rat6_recipe', f() {
+    const a = R(2, 4), b = R(3, 7), mult = R(2, 4), needA = a * mult, ansB = b * mult;
+    return Q(`整蛋糕時，麵粉和糖的比例是 ${a} : ${b}。如果用了 ${needA} 匙麵粉，需要多少匙糖？`,
+      `A cake recipe uses flour and sugar in the ratio ${a} : ${b}. If you use ${needA} spoons of flour, how many spoons of sugar are needed?`, '',
+      CH(ansB, [needA + (b - a), b * a, ansB + b], ' 匙'),
+      [`麵粉由 ${a} 變成 ${needA}（× ${mult}），糖也要 × ${mult}：${b} × ${mult} = ${ansB} 匙`,
+       `Flour scaled by × ${mult} (${a} → ${needA}), so sugar also × ${mult}: ${b} × ${mult} = ${ansB} spoons`]);
+  }}
+]);
+
+  // ===================== EXPANSION PACK v7 (P6 DISTANCE–TIME TRAVEL GRAPHS) =====================
+function travelGraphSVG(pts, maxD) {
+  // pts: array of [hourIndex (0..4), distanceKm]
+  const W = 330, H = 210, x0 = 55, y0 = 170, wSpan = 240, hSpan = 140;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="fig">`;
+  const stepD = maxD <= 40 ? 10 : 20;
+  for (let d = 0; d <= maxD; d += stepD) {
+    const y = y0 - (d / maxD) * hSpan;
+    s += `<line x1="${x0}" y1="${y}" x2="${x0 + wSpan}" y2="${y}" stroke="#dde8f5" stroke-width="1.5"/>
+          <text x="${x0 - 8}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="bold">${d}</text>`;
+  }
+  const times = ['09:00', '10:00', '11:00', '12:00', '13:00'];
+  for (let i = 0; i <= 4; i++) {
+    const x = x0 + (i / 4) * wSpan;
+    s += `<line x1="${x}" y1="30" x2="${x}" y2="${y0}" stroke="#dde8f5" stroke-width="1.5"/>
+          <text x="${x}" y="${y0 + 18}" text-anchor="middle" font-size="11" font-weight="bold">${times[i]}</text>`;
+  }
+  const poly = pts.map(([ti, d]) => `${x0 + (ti / 4) * wSpan},${y0 - (d / maxD) * hSpan}`).join(' ');
+  s += `<polyline points="${poly}" fill="none" stroke="#e74c3c" stroke-width="3.5" stroke-linejoin="round"/>`;
+  pts.forEach(([ti, d]) => {
+    const cx = x0 + (ti / 4) * wSpan, cy = y0 - (d / maxD) * hSpan;
+    s += `<circle cx="${cx}" cy="${cy}" r="5" fill="#e74c3c"/>`;
+  });
+  s += `<line x1="${x0}" y1="${y0}" x2="${x0 + wSpan}" y2="${y0}" stroke="#2d2357" stroke-width="2.5"/>
+        <line x1="${x0}" y1="30" x2="${x0}" y2="${y0}" stroke="#2d2357" stroke-width="2.5"/>
+        <text x="14" y="18" font-size="11" font-weight="bold">${w('距離 (km)', 'Dist (km)')}</text>
+        <text x="${x0 + wSpan}" y="${y0 + 34}" text-anchor="end" font-size="11" font-weight="bold">${w('時間', 'Time')}</text>`;
+  return s + '</svg>';
+}
+
+EXT('spd', [
+  {lv: 2, tag: 'spd_graph_rest', f() {
+    const restStart = pick([1, 2]); // 10:00 or 11:00
+    const d1 = pick([20, 30, 40]);
+    const d2 = d1 + pick([20, 30, 40]);
+    const pts = restStart === 1
+      ? [[0, 0], [1, d1], [2, d1], [3, d2], [4, d2]]
+      : [[0, 0], [1, d1 / 2], [2, d1], [3, d1], [4, d2]];
+    const maxD = Math.ceil(d2 / 20) * 20;
+    const slots = ['09:00 – 10:00', '10:00 – 11:00', '11:00 – 12:00', '12:00 – 13:00'];
+    const ans = slots[restStart];
+    return Q('這是汽車的行程圖。汽車在哪一個時段停下來休息？',
+      'This travel graph shows a car journey. During which hour did the car stop to rest?',
+      travelGraphSVG(pts, maxD),
+      OPT(ans, ...slots),
+      [`水平線代表距離沒有增加，即汽車靜止休息 → ${ans}`,
+       `A flat horizontal line means no distance was covered (resting) → ${ans}`]);
+  }},
+  {lv: 3, tag: 'spd_graph_seg_spd', f() {
+    const v1 = pick([20, 30, 40]), v2 = pick([30, 40, 50]);
+    const d1 = v1, d2 = d1, d3 = d2 + v2;
+    const pts = [[0, 0], [1, d1], [2, d2], [3, d3]];
+    const maxD = Math.ceil(d3 / 20) * 20;
+    return Q('根據行程圖，汽車在 11:00 至 12:00 期間的速率是多少？',
+      'From the travel graph, what was the car’s speed between 11:00 and 12:00?',
+      travelGraphSVG(pts, maxD),
+      CH(v2, [d3, v1, v2 + 10], ' km/h'),
+      [`11:00 在 ${d2} km，12:00 在 ${d3} km；1 小時行了 ${d3} − ${d2} = ${v2} km → ${v2} km/h`,
+       `Distance went from ${d2} km to ${d3} km in 1 hour: ${d3} − ${d2} = ${v2} km/h`]);
+  }},
+  {lv: 3, tag: 'spd_graph_avg', f() {
+    const v1 = pick([30, 40]), v2 = pick([50, 60]);
+    const d1 = v1, d2 = d1, d3 = d2 + v2; // total 3 hours (09:00 to 12:00)
+    const pts = [[0, 0], [1, d1], [2, d2], [3, d3]];
+    const maxD = Math.ceil(d3 / 20) * 20;
+    const avg = rd(d3 / 3);
+    if (d3 % 3 !== 0) throw 0;
+    return Q('汽車由 09:00 出發至 12:00 到達（包括中途休息），全程的平均速率是多少？',
+      'The car travelled from 09:00 to 12:00 (including rest time). What was its average speed for the whole trip?',
+      travelGraphSVG(pts, maxD),
+      CH(avg, [Math.round((v1 + v2) / 2), d3, avg + 10], ' km/h'),
+      [`總距離 = ${d3} km；總時間（連休息）= 3 小時；平均速率 = ${d3} ÷ 3 = ${avg} km/h`,
+       `Total distance = ${d3} km; total time (including rest) = 3 hours; ${d3} ÷ 3 = ${avg} km/h`]);
+  }}
+]);
+
   
 // ===================== MIXED REVISION (one per grade) =====================
 for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`,en:`P${g} mixed revision`,
