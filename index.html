@@ -1929,9 +1929,10 @@ function nextTid(){
 }
 function makeQ(){
   const tid0=G.arrive?'geo':nextTid();
-  let fallbackQ=null;
-  // Try up to 60 times to find a question whose style hasn't appeared twice yet
-  for(let t=0;t<60;t++){
+  let bestFallback=null;
+  let bestCount=999;
+
+  for(let t=0;t<80;t++){
     try{
       let q,tid;
       if(G.arrive){
@@ -1939,7 +1940,9 @@ function makeQ(){
         q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);
         tid='geo';
       } else {
-        const tp=TOPICS.find(x=>x.id===(t<40?tid0:pick(G.ids)));
+        // After 35 tries on the current topic, allow pulling from any grade topic so a single-topic round never repeats a style >2 times
+        const poolIds = t < 35 ? G.ids : TOPICS.filter(x=>x.g===S.grade && !x.id.startsWith('rev')).map(x=>x.id);
+        const tp=TOPICS.find(x=>x.id===(t<25?tid0:pick(poolIds)));
         if(!tp)continue;
         q=tp.gen(S.diff);
         tid=tp.id;
@@ -1947,15 +1950,19 @@ function makeQ(){
       q.tid=tid;
       const cs=q.c.map(String);
       if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length){
-        // Distinguish operators (+, −, ×, ÷) so basic arithmetic isn't over-capped under "計一計"
-        const opSig = (q.v || '').replace(/[^+\-−×÷=<>?%]/g, '');
+        // Only extract math operators when q.v is NOT an SVG drawing
+        const isSvg = (q.v || '').includes('<svg');
+        const opSig = isSvg ? 'svg' : (q.v || '').replace(/[^+\-−×÷=<>?%]/g, '');
         const styleKey = q.tag || (tid + '_' + q.zh.replace(/[0-9./]+/g, '#').slice(0, 14) + '_' + opSig);
         const sig = q.zh + '|' + (q.v || '');
         const count = G.styleCounts[styleKey] || 0;
 
-        if (!fallbackQ && !G.askedTexts.has(sig)) fallbackQ = { q, styleKey, sig };
+        if (!G.askedTexts.has(sig) && count < bestCount) {
+          bestCount = count;
+          bestFallback = { q, styleKey, sig };
+        }
 
-        // Limit each question style to at most 2 occurrences per set
+        // Strict cap: max 2 times per style in the same set
         if (count < 2 && !G.askedTexts.has(sig)) {
           G.styleCounts[styleKey] = count + 1;
           G.askedTexts.add(sig);
@@ -1964,13 +1971,14 @@ function makeQ(){
       }
     }catch(e){console.error(e)}
   }
-  if(fallbackQ){
-    G.styleCounts[fallbackQ.styleKey] = (G.styleCounts[fallbackQ.styleKey] || 0) + 1;
-    G.askedTexts.add(fallbackQ.sig);
-    return fallbackQ.q;
+  if(bestFallback){
+    G.styleCounts[bestFallback.styleKey] = (G.styleCounts[bestFallback.styleKey] || 0) + 1;
+    G.askedTexts.add(bestFallback.sig);
+    return bestFallback.q;
   }
   return{zh:'計一計',en:'Add',v:big('25 + 17 = ?'),c:[40,41,42,43],a:42,tip:'25 + 17 = 42',tid:null};
 }
+
 
 function loadQ(){if(G.i>=G.n)return finish();G.q=makeQ();G.lock=false;renderQ()}
 function nextQ(){clearTimeout(G.tm);loadQ()}
