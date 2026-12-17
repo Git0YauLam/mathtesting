@@ -727,10 +727,11 @@ function EXT(id,kinds,keep=.25){
     const ok=kinds.filter(k=>k.lv<=d);
     if(ok.length&&Math.random()>=keep){
       const top=ok.filter(k=>k.lv===d),pool=d>1&&top.length&&Math.random()<.5?top:ok;
-      for(let i=0;i<3;i++){try{const q=pick(pool).f(d);
-        if(q&&q.c&&q.c.length>=2&&q.c.some(x=>String(x)===String(q.a)))return q;console.warn('EXT bad question',id,q)}
+      for(let i=0;i<3;i++){try{const item=pick(pool),q=item.f(d);
+        if(q&&q.c&&q.c.length>=2&&q.c.some(x=>String(x)===String(q.a))){if(item.tag&&!q.tag)q.tag=item.tag;return q}console.warn('EXT bad question',id,q)}
         catch(e){console.warn('EXT error',id,e)}}}
     return old.call(t,d)}}
+
 
 // ===================== P4 =====================
 EXT('mf',[
@@ -893,9 +894,9 @@ EXT('md4',[
  {lv:2,f(){const b=pick([4,5,6,8]),n=b*R(5,15)+R(1,b-1),q=Math.floor(n/b);
   return Q(`${n} 個學生去划艇，每隻艇最多坐 ${b} 人。最少要多少隻艇？`,`${n} students go boating. Each boat holds at most ${b}. What is the least number of boats needed?`,'',CH(q+1,[q,q+2,q-1]),
    [`${n} ÷ ${b} = ${q} 餘 ${n%b}。剩下的 ${n%b} 人也要坐艇，所以要 ${q} + 1 = ${q+1} 隻`,`${n} ÷ ${b} = ${q} R ${n%b}. The ${n%b} left over still need a boat: ${q} + 1 = ${q+1}`])}},
- {lv:2,f(){const b=pick([6,7,8,9]),n=b*R(8,20)+R(1,b-1),q=Math.floor(n/b);
-  return Q(`一條絲帶長 ${n} cm，每 ${b} cm 做一個蝴蝶結。最多可以做多少個？`,`A ribbon is ${n} cm long. Each bow needs ${b} cm. What is the greatest number of bows?`,'',CH(q,[q+1,q-1,n%b]),
-   [`${n} ÷ ${b} = ${q} 餘 ${n%b}，剩下的 ${n%b} cm 不夠做多一個`,`${n} ÷ ${b} = ${q} R ${n%b}. The ${n%b} cm left is not enough for another bow`])}},
+ {lv:2,tag:'md4_cut_floor',f(){const b=pick([6,7,8,9]),n=b*R(8,20)+R(1,b-1),q=Math.floor(n/b),sc=SCEN.cut();
+  return Q(`${sc[0]} ${n} cm，每段剪 ${b} cm，最多可以剪成多少段？`,`${sc[3]} ${n} cm long. Each piece is ${b} cm. How many pieces?`,'',CH(q,[q+1,q-1,n%b]),
+   [`${n} ÷ ${b} = ${q} 餘 ${n%b}，剩下的 ${n%b} cm 不夠再剪一段`,`${n} ÷ ${b} = ${q} R ${n%b}. The ${n%b} cm left is not enough for another piece`])}},
  {lv:3,f(){const h=R(2,8),a=h*100+pick([-1,1])*R(1,9),b=R(3,9),E=h*100*b;
   return Q(`估算 ${a} × ${b}，最接近哪一個？`,`Estimate ${a} × ${b}. Which is closest?`,'',CH(E,[h*b*10,E*10,(h+1)*100*b]),
    [`${a} 約是 ${h*100}；${h*100} × ${b} = ${E}（準確答案 ${a*b}）`,`${a} ≈ ${h*100}; ${h*100} × ${b} = ${E} (exact: ${a*b})`])}},
@@ -1149,8 +1150,8 @@ EXT('fdiv',[
  {lv:1,f(){const[a,b]=xfr(6),n=R(2,5),k=KID();
   return Q(`${k[0]}把 ${a}/${b} L 果汁平均倒入 ${n} 個杯，每杯有多少升？`,`${k[1]} pours ${a}/${b} L of juice equally into ${n} cups. How much is in each cup?`,'',
    CHF(a,b*n,[[a*n,b],[a,b+n],[n,a*b]],' L'),`${a}/${b} ÷ ${n} = ${a}/${b} × 1/${n} = ${XF(a,b*n)} L`)}},
- {lv:2,f(){const[c,e]=xfr(6),N=c*R(1,4),ans=N*e/c;
-  return Q(`一條繩長 ${N} m，每段剪 ${c}/${e} m，可以剪成多少段？`,`A rope is ${N} m long. It is cut into pieces of ${c}/${e} m. How many pieces?`,'',CH(ans,[xr(N*c/e),ans+1,N]),
+ {lv:2,tag:'fdiv_cut_story',f(){const[c,e]=xfr(6),N=c*R(2,5),ans=N*e/c,sc=SCEN.cut();
+  return Q(`${sc[0]} ${N} ${sc[1]} ${c}/${e} ${sc[2]}`,`${sc[3]} ${N} ${sc[4]} ${c}/${e} ${sc[5]}`,'',CH(ans,[xr(N*c/e),ans+1,N]),
    `${N} ÷ ${c}/${e} = ${N} × ${e}/${c} = ${ans}`)}},
  {lv:2,f(){const n=pick([2,3,4,5]);
   return Q(`「÷ 1/${n}」等於下面哪一個？`,`"÷ 1/${n}" is the same as…`,'',OPT(`× ${n}`,`÷ ${n}`,`× 1/${n}`,`− 1/${n}`),
@@ -1820,8 +1821,9 @@ function makeQ(){
       q.tid=tid;
       const cs=q.c.map(String);
       if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length){
-        // Normalize numbers out of prompt to detect identical question styles (e.g., "ribbon 3m, 1m each")
-        const styleKey = q.tag || (tid + '_' + q.zh.replace(/[0-9./]+/g, '#').slice(0, 22));
+        // Distinguish operators (+, −, ×, ÷) so basic arithmetic isn't over-capped under "計一計"
+        const opSig = (q.v || '').replace(/[^+\-−×÷=<>?%]/g, '');
+        const styleKey = q.tag || (tid + '_' + q.zh.replace(/[0-9./]+/g, '#').slice(0, 14) + '_' + opSig);
         const sig = q.zh + '|' + (q.v || '');
         const count = G.styleCounts[styleKey] || 0;
 
