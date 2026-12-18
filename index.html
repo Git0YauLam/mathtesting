@@ -232,11 +232,11 @@
     </button>
     <button id="btn-redeem" onclick="openRedeem()" title="Redeem Country Characteristics"
       class="glass glass-gold rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-amber-200 hover:text-white transition active:scale-95">
-      <span>🏅</span><span class="hidden sm:inline">Redeem</span><span id="hud-redeemed-count" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px]">0</span>
+      <span>🏅</span><span class="hidden md:inline">Vault</span><span id="hud-redeemed-count" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px]">0</span>
     </button>
     <button id="btn-settings" onclick="openSettings()" title="Explorer & Parent Settings"
       class="glass rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-sky-100 hover:text-white hover:border-amber-300/70 transition active:scale-95">
-      <span>⚙️</span><span class="hidden sm:inline">Settings</span>
+      <span>⚙️</span><span class="hidden md:inline">Setup</span>
     </button>
     <button onclick="resetCamera()" title="Reset Zoom"
       class="glass rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-sky-200 hover:text-white hover:border-sky-400 transition active:scale-95">
@@ -366,10 +366,11 @@
   <div id="panel-curriculum" class="hidden space-y-4 mb-4">
     <div>
       <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">Difficulty / Grade Band</label>
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" id="grade-y5" onclick="setGradeBand('y5')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 5<br><span class="text-[10px] text-sky-300 font-normal">Core &amp; Scale</span></button>
-        <button type="button" id="grade-y6" onclick="setGradeBand('y6')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 6<br><span class="text-[10px] text-sky-300 font-normal">Ratios &amp; Rates</span></button>
-        <button type="button" id="grade-all" onclick="setGradeBand('all')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">All Hubs<br><span class="text-[10px] text-sky-300 font-normal">Full World</span></button>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" id="grade-y34" onclick="setGradeBand('y34')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 3–4<br><span class="text-[10px] text-sky-300 font-normal">Foundations</span></button>
+        <button type="button" id="grade-y56" onclick="setGradeBand('y56')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 5–6<br><span class="text-[10px] text-sky-300 font-normal">Ratios &amp; Scale</span></button>
+        <button type="button" id="grade-y78" onclick="setGradeBand('y78')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 7–8<br><span class="text-[10px] text-sky-300 font-normal">Rates &amp; Negatives</span></button>
+        <button type="button" id="grade-all" onclick="setGradeBand('all')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">All Grades<br><span class="text-[10px] text-sky-300 font-normal">Full World</span></button>
       </div>
     </div>
     <div>
@@ -747,18 +748,18 @@ const HUBS = [
 // 4. GAME STATE
 // =========================================================
 const COUNTRY_TRAITS = {
-  sydney: { cost: 150, title: 'Harbour Bridge & Reef Crest', badge: '🌉', desc: 'Iconic steel arch span & Great Barrier Reef telemetry.' },
-  tokyo: { cost: 150, title: 'Shinkansen & Neon Grid', badge: '🚄', desc: 'High-speed rail corridor & Mount Fuji horizon.' },
-  singapore: { cost: 150, title: 'Supertree Marina Crest', badge: '🌿', desc: 'Vertical garden canopies & strait shipping lane.' },
-  cairo: { cost: 200, title: 'Giza Limestone Geometry', badge: '🔺', desc: 'Ancient solar alignments & Nile delta survey.' },
-  rome: { cost: 200, title: 'Colosseum Arch Seal', badge: '🏛️', desc: 'Roman aqueduct engineering & amphitheatre ratio.' },
-  paris: { cost: 200, title: 'Iron Lattice Spire', badge: '🗼', desc: 'Seine river triangulation & metric tower scale.' },
-  london: { cost: 200, title: 'Prime Meridian Compass', badge: '🕰️', desc: 'Greenwich 0° longitude & Thames tidal gauge.' },
-  reykjavik: { cost: 250, title: 'Basalt & Aurora Crest', badge: '🌌', desc: 'Geothermal rift zone & sub-arctic sky beacon.' },
-  newyork: { cost: 200, title: 'Liberty Harbour Beacon', badge: '🗽', desc: 'Hudson estuary grid & Atlantic cable hub.' },
-  lima: { cost: 250, title: 'Andes Terrace Emblem', badge: '⛰️', desc: 'High-altitude stone terraces & Pacific current.' },
-  rio: { cost: 200, title: 'Guanabara Bay Emblem', badge: '🌴', desc: 'Granite peaks & Southern Hemisphere tropic.' },
-  capetown: { cost: 250, title: 'Table Mountain Cape', badge: '🌊', desc: 'Flat-topped sandstone massif & two-ocean swell.' }
+  sydney:    { cost: 150, flag: '🇦🇺', food: 'Meat Pie & Tim Tam', avatarGear: '🐨', title: 'Harbour Bridge & Reef Crest', badge: '🌉', desc: 'Iconic steel arch span & Great Barrier Reef telemetry.' },
+  tokyo:     { cost: 150, flag: '🇯🇵', food: 'Ramen & Matcha Mochi', avatarGear: '⛩️', title: 'Shinkansen & Neon Grid', badge: '🚄', desc: 'High-speed rail corridor & Mount Fuji horizon.' },
+  singapore: { cost: 150, flag: '🇸🇬', food: 'Hainanese Chicken Rice', avatarGear: '🦁', title: 'Supertree Marina Crest', badge: '🌿', desc: 'Vertical garden canopies & strait shipping lane.' },
+  cairo:     { cost: 200, flag: '🇪🇬', food: 'Koshary & Baklava', avatarGear: '🐪', title: 'Giza Limestone Geometry', badge: '🔺', desc: 'Ancient solar alignments & Nile delta survey.' },
+  rome:      { cost: 200, flag: '🇮🇹', food: 'Wood-Fired Pizza & Gelato', avatarGear: '🍕', title: 'Colosseum Arch Seal', badge: '🏛️', desc: 'Roman aqueduct engineering & amphitheatre ratio.' },
+  paris:     { cost: 200, flag: '🇫🇷', food: 'Croissant & Macarons', avatarGear: '🥐', title: 'Iron Lattice Spire', badge: '🗼', desc: 'Seine river triangulation & metric tower scale.' },
+  london:    { cost: 200, flag: '🇬🇧', food: 'Fish & Chips + Scones', avatarGear: '🫖', title: 'Prime Meridian Compass', badge: '🕰️', desc: 'Greenwich 0° longitude & Thames tidal gauge.' },
+  reykjavik: { cost: 250, flag: '🇮🇸', food: 'Lamb Soup & Skyr', avatarGear: '❄️', title: 'Basalt & Aurora Crest', badge: '🌌', desc: 'Geothermal rift zone & sub-arctic sky beacon.' },
+  newyork:   { cost: 200, flag: '🇺🇸', food: 'Bagel & New York Cheesecake', avatarGear: '🦅', title: 'Liberty Harbour Beacon', badge: '🗽', desc: 'Hudson estuary grid & Atlantic cable hub.' },
+  lima:      { cost: 250, flag: '🇵🇪', food: 'Ceviche & Picarones', avatarGear: '🦙', title: 'Andes Terrace Emblem', badge: '⛰️', desc: 'High-altitude stone terraces & Pacific current.' },
+  rio:       { cost: 200, flag: '🇧🇷', food: 'Feijoada & Açaí Bowl', avatarGear: '🦜', title: 'Guanabara Bay Emblem', badge: '🌴', desc: 'Granite peaks & Southern Hemisphere tropic.' },
+  capetown:  { cost: 250, flag: '🇿🇦', food: 'Bobotie & Rooibos Tea', avatarGear: '🐧', title: 'Table Mountain Cape', badge: '🌊', desc: 'Flat-topped sandstone massif & two-ocean swell.' }
 };
 
 const PREFS_KEY = 'atlas_math_prefs_v1';
@@ -766,7 +767,7 @@ function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     return {
-      gradeBand: ['y5', 'y6', 'all'].includes(p.gradeBand) ? p.gradeBand : 'all',
+      gradeBand: ['y34', 'y56', 'y78', 'all'].includes(p.gradeBand) ? p.gradeBand : 'all',
       topic: p.topic || 'ALL',
       hints: p.hints !== false,
       sound: p.sound !== false,
@@ -826,9 +827,15 @@ function updateHUD() {
   document.getElementById('hud-xp-bar').style.width = `${xpPct}%`;
 
   const gearEl = document.getElementById('hud-gear');
+  const redeemedBadges = state.redeemed
+    .slice(-3)
+    .map(id => COUNTRY_TRAITS[id]?.avatarGear)
+    .filter(Boolean);
   gearEl.innerHTML = GEAR_LIST.map((icon, i) =>
     `<span class="${i < lvl ? 'opacity-100 scale-100' : 'opacity-25 grayscale scale-90'} transition">${icon}</span>`
-  ).join('');
+  ).join('') + (redeemedBadges.length
+    ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-[11px]" title="Equipped Country Avatar Upgrades">${redeemedBadges.join('')}</span>`
+    : '');
 
   document.getElementById('hud-score').textContent = state.score;
   document.getElementById('hud-streak').textContent = `${state.streak}🔥`;
@@ -1389,8 +1396,9 @@ function getFilteredHubs() {
   return HUBS.filter(h => {
     const gradeOk =
       state.gradeBand === 'all' ||
-      (state.gradeBand === 'y5' && h.diff <= 2) ||
-      (state.gradeBand === 'y6' && h.diff >= 2);
+      (state.gradeBand === 'y34' && h.diff === 1) ||
+      (state.gradeBand === 'y56' && h.diff <= 2) ||
+      (state.gradeBand === 'y78' && h.diff >= 2);
     const topicOk = state.topic === 'ALL' || h.missionType === state.topic;
     return gradeOk && topicOk;
   });
@@ -1410,7 +1418,7 @@ function switchSettingsTab(tab) {
 }
 
 function renderCurriculumControls() {
-  ['y5', 'y6', 'all'].forEach(g => {
+  ['y34', 'y56', 'y78', 'all'].forEach(g => {
     document.getElementById(`grade-${g}`).classList.toggle('selected', state.gradeBand === g);
   });
   const topics = ['ALL', ...Array.from(new Set(HUBS.map(h => h.missionType)))];
@@ -1498,10 +1506,11 @@ function renderRedeemGrid() {
     return `<div class="rounded-2xl p-3.5 border ${owned ? 'bg-emerald-950/45 border-amber-400/60' : 'bg-slate-900/70 border-sky-400/20'} flex flex-col justify-between gap-2.5">
       <div>
         <div class="flex items-center justify-between gap-2">
-          <div class="font-black text-sm text-white">${h.flag} ${h.country} <span class="text-xs text-sky-300 font-semibold">(${h.name})</span></div>
+          <div class="font-black text-sm text-white">${trait.flag} ${h.country} <span class="text-xs text-sky-300 font-semibold">(${h.name})</span></div>
           <span class="text-lg">${trait.badge}</span>
         </div>
         <div class="text-xs font-bold text-amber-300 mt-1">${trait.title}</div>
+        <div class="text-[11px] text-emerald-200 font-semibold mt-0.5">🍽️ Food: ${trait.food} • Avatar Upgrade: ${trait.avatarGear}</div>
         <div class="text-[11px] text-slate-300 mt-0.5">${trait.desc}</div>
       </div>
       <div class="flex items-center justify-between pt-1">
