@@ -28,8 +28,8 @@ body.cyber .opt{background:rgba(18,34,70,.9);color:#cbd5e1;border:1px solid rgba
 body.cyber .opt.on{background:linear-gradient(135deg,#00f5d4,#00bbf9);color:#050814;border:none}
 body.cyber .rep{border-bottom-color:rgba(148,163,184,.18)}
 body.cyber .stk{background:rgba(16,32,68,.9);border:1px solid rgba(0,245,212,.22)}
-body.cyber .mapwrap{background:#060c1f;border:1px solid rgba(0,245,212,.45);box-shadow:0 0 32px rgba(0,245,212,.18),0 12px 30px rgba(0,0,0,.6)}
-body.cyber .mapzoom button{background:rgba(10,22,48,.92);color:#00f5d4;border:1px solid rgba(0,245,212,.45);box-shadow:0 0 12px rgba(0,245,212,.2)}
+body.cyber .mapwrap{background:#081a28;border:1px solid rgba(94,168,194,.38);box-shadow:0 0 28px rgba(8,26,40,.55),0 12px 30px rgba(0,0,0,.55)}
+body.cyber .mapzoom button{background:rgba(10,27,41,.92);color:#7dd3fc;border:1px solid rgba(94,168,194,.45);box-shadow:0 0 12px rgba(0,0,0,.35)}
 body.cyber .pin .ic{background:#09142c;border-color:#00f5d4;box-shadow:0 0 14px rgba(0,245,212,.45)}
 body.cyber .pin.home .ic{border-color:#ff2a6d;background:#25091b;box-shadow:0 0 16px rgba(255,42,109,.55)}
 body.cyber .pin.sp .ic,body.cyber .pin.boss .ic{border-color:#f59e0b;background:#241907;box-shadow:0 0 16px rgba(245,158,11,.5)}
@@ -50,7 +50,7 @@ header h1{font-size:24px;margin:0;flex:1;line-height:1.15}
 .mapinner{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .map-hud{position:absolute;left:12px;top:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .map-hud span{background:rgba(6,15,34,.76);color:#e2f8ff;border:1px solid rgba(125,211,252,.35);backdrop-filter:blur(6px);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.04em}
-body.cyber .map-hud span{color:#00f5d4;border-color:rgba(0,245,212,.45)}
+body.cyber .map-hud span{color:#cbe7f0;border-color:rgba(94,168,194,.42)}
 .mapzoom{position:absolute;right:12px;bottom:12px;z-index:10;display:flex;gap:6px}
 .mapzoom button{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.95);font-size:20px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.22);color:#2d2357}
 .mapzoom button:active{transform:translateY(2px)}
@@ -363,21 +363,17 @@ function buildMapSVG(mode){
   const oceanBg = isCyber
     ? `<defs>
         <linearGradient id="cyberOcean" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#050b1d"/>
-          <stop offset="55%" stop-color="#091736"/>
-          <stop offset="100%" stop-color="#0d2247"/>
+          <stop offset="0%" stop-color="#081a28"/>
+          <stop offset="52%" stop-color="#0d2638"/>
+          <stop offset="100%" stop-color="#091d2c"/>
         </linearGradient>
-        <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="2.4" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
       </defs>
       <rect width="400" height="200" fill="url(#cyberOcean)"/>
-      <g stroke="rgba(0,245,212,.14)" stroke-width="0.7" fill="none">
+      <g stroke="rgba(94,168,194,.16)" stroke-width="0.65" fill="none">
         ${Array.from({length:9},(_,i)=>`<line x1="0" y1="${i*25}" x2="400" y2="${i*25}"/>`).join('')}
         ${Array.from({length:17},(_,i)=>`<line x1="${i*25}" y1="0" x2="${i*25}" y2="200"/>`).join('')}
-        <ellipse cx="200" cy="100" rx="185" ry="88" stroke-dasharray="3 4"/>
-      </g>`
+      </g>
+      <line x1="200" y1="0" x2="200" y2="200" stroke="rgba(218,179,92,.45)" stroke-width="0.9"/>`
     : `<defs>
         <linearGradient id="proOcean" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#0c4a6e"/>
@@ -391,11 +387,11 @@ function buildMapSVG(mode){
         ${[50,100,150,200,250,300,350].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="200"/>`).join('')}
       </g>`;
 
-  const landFill = isCyber ? 'rgba(0,245,212,.14)' : '#d9f2d0';
-  const landStroke = isCyber ? '#00f5d4' : '#38bdf8';
-  const glowAttr = isCyber ? ' filter="url(#neonGlow)"' : '';
+  const landFill = isCyber ? '#163c4e' : '#d9f2d0';
+  const landStroke = isCyber ? '#35768b' : '#38bdf8';
+  const glowAttr = '';
   const routes = isCyber
-    ? `<g stroke="#00bbf9" stroke-width="1.3" stroke-dasharray="4 3" fill="none" opacity=".85" filter="url(#neonGlow)">
+    ? `<g stroke="rgba(218,179,92,.65)" stroke-width="1.15" stroke-dasharray="4 3" fill="none" opacity=".85">
         <path d="M328 80 Q260 20 212 42"/>
         <path d="M328 80 Q200 0 90 50"/>
         <path d="M328 80 Q360 110 352 128"/>
@@ -407,9 +403,16 @@ function buildMapSVG(mode){
         <path d="M328 80 Q360 110 352 128"/>
       </g>`;
 
+  const sgMarker = isCyber
+    ? `<g transform="translate(304,98)">
+        <circle cx="0" cy="0" r="3.4" fill="#f8fafc" stroke="#081a28" stroke-width="1.1"/>
+        <text x="0" y="-6" text-anchor="middle" font-size="6.2" font-weight="700" fill="#d8eef5">Singapore</text>
+      </g>`
+    : '';
+
   return `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none">
     ${oceanBg}
-    <g fill="${landFill}" stroke="${landStroke}" stroke-width="1.5" stroke-linejoin="round"${glowAttr}>
+    <g fill="${landFill}" stroke="${landStroke}" stroke-width="1.1" stroke-linejoin="round"${glowAttr}>
       <path d="M17 28 L44 22 L94 17 L117 22 L133 39 L128 50 L111 72 L100 75 L96 82 L106 89 L113 92 L108 93 L90 84 L80 74 L70 64 L61 47 L44 33 L17 39Z"/>
       <path d="M150 10 L180 14 L158 33 L140 22Z"/>
       <path d="M113 91 L133 89 L161 106 L156 124 L136 142 L124 161 L117 155 L120 120 L110 106Z"/>
@@ -422,6 +425,7 @@ function buildMapSVG(mode){
       <path d="M327 124 L344 113 L358 112 L370 130 L363 142 L350 139 L328 138Z"/><path d="M391 138 L397 143 L389 151 L386 148Z"/>
     </g>
     ${routes}
+    ${sgMarker}
   </svg>`;
 }
 
