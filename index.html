@@ -24,7 +24,27 @@ header h1{font-size:24px;margin:0;flex:1;line-height:1.15}
 @keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .chip{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
-.mapwrap{position:relative;width:100%;max-width:calc((100vh - 150px)*2);min-width:300px;margin:0 auto;aspect-ratio:2/1;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2);background:#7cc8f0}
+.mapwrap{position:relative;width:100%;max-width:calc((100vh - 150px)*2);min-width:300px;margin:0 auto;aspect-ratio:2/1;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2);background:#7cc8f0;touch-action:none}
+.mapinner{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.mapzoom{position:absolute;right:12px;bottom:12px;z-index:10;display:flex;gap:6px}
+.mapzoom button{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.95);font-size:20px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.22);color:#2d2357}
+.mapzoom button:active{transform:translateY(2px)}
+.blank-box{max-width:380px;margin:0 auto}
+.blank-disp{background:#fff;border:4px solid #1f6fb2;border-radius:20px;padding:10px 14px;font-size:32px;font-weight:900;text-align:center;min-height:62px;color:#2d2357;box-shadow:0 5px 0 #a9cdf0;cursor:pointer;transition:.12s}
+.blank-disp.active{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.55),0 5px 0 #d48a00;background:#fffdf2}
+.blank-disp.empty{color:#9bb3cc}
+.blank-disp.ok,.fbox-wrap.ok .blank-disp{background:#6ee7a0;border-color:#2fb36b;box-shadow:0 5px 0 #2fb36b;color:#113b24}
+.blank-disp.no,.fbox-wrap.no .blank-disp{background:#ff8a8a;border-color:#d94c4c;box-shadow:0 5px 0 #d94c4c;animation:shake .4s}
+.fbox-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
+.fbox-whole{width:76px;height:86px;line-height:60px;font-size:36px}
+.fbox-stack{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
+.fbox-stack .blank-disp{width:100%;min-height:48px;padding:4px 8px;font-size:26px;border-radius:14px}
+.fbox-bar{width:100%;height:5px;background:#fff;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kbtn{padding:13px 4px;font-size:24px;font-weight:900;border-radius:16px;border:none;background:#fff;box-shadow:0 5px 0 #a9cdf0}
+.kbtn:active{transform:translateY(3px)}
+.kbtn.okbtn{background:#ffd23f;box-shadow:0 5px 0 #d48a00;grid-column:span 3;font-size:22px}
+.kbtn.del{background:#ffe3e3;box-shadow:0 5px 0 #e0a8a8}
 .mapwrap svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;z-index:2}
 .pin .ic{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 4px 0 rgba(0,0,0,.25);border:3px solid #1f6fb2}
@@ -352,7 +372,9 @@ const MAPSVG=`<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none">
 </svg>`;
 
 // ========== drawings ==========
-const DZ=['北','東北','東','東南','南','西南','西','西北'],DE=['N','NE','E','SE','S','SW','W','NW'];
+const DZ=['北','東北','東','東南','南','西南','西','西北'],
+      DE=['North','North-East','East','South-East','South','South-West','West','North-West'];
+
 function compassSVG(k){
   let s='<svg viewBox="0 0 200 200" class="shape"><circle cx="100" cy="100" r="78" fill="#e8f3ff" stroke="#2d2357" stroke-width="3"/>';
   for(let i=0;i<8;i++){const a=i*Math.PI/4,sn=Math.sin(a),cs=Math.cos(a);
@@ -2180,21 +2202,88 @@ let AC;function beep(ok){if(!S.sound)return;try{AC=AC||new(window.AudioContext||
 const hdr=(t,back)=>`<header><button class="x" onclick="${back}">⬅</button><h1>${t}</h1><span class="pill gold">🪙 ${S.tok}</span></header>`;
 
 // ========== map ==========
-function renderMap(){
-  const pins=getPins();
-  const me=pins.find(p=>p.id===S.loc)||pins[0],stamps=Object.keys(S.cap).length,un=worldList().filter(c=>S.un[c.id]).length,hotC=C.find(c=>c.id===S.rot.hot)||C[0];
+let mapZ = { s: 1, x: 0, y: 0 };
 
-  let h=`<header>${mascot('normal',hat())}<h1>${tx('環遊世界數學','Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
-  <div class="chips"><span class="chip">${S.lang==='en'?'Year ':'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id)} ×2</span></div>
-  <div class="mapwrap">${MAPSVG}`;
-  pins.forEach(p=>{let b='';
-    if(p.t==='ct'){const cs=worldList().filter(c=>c.ct===p.id);b=`<span class="bd g">${cs.filter(c=>S.un[c.id]).length}/${cs.length}</span>`+(hotC.ct===p.id?'<span class="bd">🔥</span>':'')}
-    if(p.t==='home'&&hotC.id===S.home)b='<span class="bd">🔥</span>';
-    if(p.t==='boss')b='<span class="bd">×2</span>';
-    h+=`<button class="pin ${p.t}" style="left:${p.x}%;top:${p.y}%" onclick="go('${p.id}')"><div class="ic">${p.ic}</div><div class="lb">${tx(p.zh,p.en)}</div>${b}</button>`});
-  h+=`<div class="me" id="me" style="left:${me.x}%;top:${me.y}%">${mascot('normal',hat())}</div></div>`;
-  $('#map').innerHTML=h;
+function applyMapTransform() {
+  const el = $('#mapinner'), wrap = $('.mapwrap');
+  if (!el || !wrap) return;
+  const minX = wrap.clientWidth * (1 - mapZ.s);
+  const minY = wrap.clientHeight * (1 - mapZ.s);
+  mapZ.x = Math.min(0, Math.max(minX, mapZ.x));
+  mapZ.y = Math.min(0, Math.max(minY, mapZ.y));
+  el.style.transform = `translate(${mapZ.x}px, ${mapZ.y}px) scale(${mapZ.s})`;
 }
+
+function zoomMap(delta) {
+  const wrap = $('.mapwrap');
+  if (!wrap) return;
+  const oldS = mapZ.s;
+  const newS = delta === 0 ? 1 : Math.min(2.6, Math.max(1, +(oldS + delta).toFixed(2)));
+  if (newS === 1) { mapZ = { s: 1, x: 0, y: 0 }; }
+  else {
+    const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2;
+    mapZ.x = cx - (cx - mapZ.x) * (newS / oldS);
+    mapZ.y = cy - (cy - mapZ.y) * (newS / oldS);
+    mapZ.s = newS;
+  }
+  applyMapTransform();
+}
+
+function initMapGestures() {
+  const wrap = $('.mapwrap');
+  if (!wrap) return;
+  let drag = false, sx = 0, sy = 0, startDist = 0, startS = 1;
+  wrap.onpointerdown = (e) => {
+    if (e.target.closest('.mapzoom')) return;
+    drag = true; sx = e.clientX - mapZ.x; sy = e.clientY - mapZ.y;
+  };
+  wrap.onpointermove = (e) => {
+    if (!drag || mapZ.s <= 1) return;
+    mapZ.x = e.clientX - sx; mapZ.y = e.clientY - sy;
+    applyMapTransform();
+  };
+  wrap.onpointerup = wrap.onpointercancel = () => { drag = false; };
+  wrap.ontouchstart = (e) => {
+    if (e.touches.length === 2) {
+      startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      startS = mapZ.s;
+    }
+  };
+  wrap.ontouchmove = (e) => {
+    if (e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      mapZ.s = Math.min(2.6, Math.max(1, +(startS * (dist / startDist)).toFixed(2)));
+      applyMapTransform();
+    }
+  };
+}
+
+function renderMap() {
+  const pins = getPins();
+  const me = pins.find(p => p.id === S.loc) || pins[0], stamps = Object.keys(S.cap).length, un = worldList().filter(c => S.un[c.id]).length, hotC = C.find(c => c.id === S.rot.hot) || C[0];
+  let h = `<header>${mascot('normal', hat())}<h1>${tx('環遊世界數學', 'Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
+  <div class="chips"><span class="chip">${S.lang === 'en' ? 'Year ' : 'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id)} ×2</span></div>
+  <div class="mapwrap"><div class="mapinner" id="mapinner">${MAPSVG}`;
+  pins.forEach(p => {
+    let b = '';
+    if (p.t === 'ct') { const cs = worldList().filter(c => c.ct === p.id); b = `<span class="bd g">${cs.filter(c => S.un[c.id]).length}/${cs.length}</span>` + (hotC.ct === p.id ? '<span class="bd">🔥</span>' : ''); }
+    if (p.t === 'home' && hotC.id === S.home) b = '<span class="bd">🔥</span>';
+    if (p.t === 'boss') b = '<span class="bd">×2</span>';
+    h += `<button class="pin ${p.t}" style="left:${p.x}%;top:${p.y}%" onclick="go('${p.id}')"><div class="ic">${p.ic}</div><div class="lb">${tx(p.zh, p.en)}</div>${b}</button>`;
+  });
+  h += `<div class="me" id="me" style="left:${me.x}%;top:${me.y}%">${mascot('normal', hat())}</div></div>
+    <div class="mapzoom">
+      <button onclick="zoomMap(0.4)" aria-label="Zoom in">＋</button>
+      <button onclick="zoomMap(-0.4)" aria-label="Zoom out">－</button>
+      <button onclick="zoomMap(0)" aria-label="Reset zoom">↺</button>
+    </div>
+  </div>`;
+  $('#map').innerHTML = h;
+  applyMapTransform();
+  initMapGestures();
+}
+
 function toMap(){renderMap();show('map')}
 function go(id){
   if(walking)return;const p=getPins().find(x=>x.id===id),me=$('#me');
@@ -2342,48 +2431,183 @@ function makeQ(){
 
 function loadQ(){if(G.i>=G.n)return finish();G.q=makeQ();G.lock=false;renderQ()}
 function nextQ(){clearTimeout(G.tm);loadQ()}
-function renderQ(){
-  const q=G.q;$('#bar').style.width=(G.i/G.n*100)+'%';$('#gTok').textContent='🪙 '+S.tok;
-  $('#combo').textContent=G.streak>=2?'🔥'+G.streak:'';
-  $('#gMascot').innerHTML=mascot('normal',hat());
-  const ac=G.arrive&&C.find(x=>x.id===G.arrive);
-  $('#say').textContent=ac?w(`🛬 歡迎來到${ac.zh}！答啱有護照印章！`,`🛬 Welcome to ${ac.en}! Answer for a passport stamp!`):G.i===0?w('加油！','You can do it!'):w(`第 ${G.i+1} / ${G.n} 題`,`Question ${G.i+1} of ${G.n}`);
-  $('#qzh').innerHTML=fmt(S.lang==='en'?q.en:q.zh);
-  $('#qen').innerHTML=S.lang==='both'?fmt(q.en):'';
-  $('#vis').innerHTML=q.v||'';
-  $('#choices').innerHTML=q.c.map((c,i)=>`<button class="ch ${String(c).length>7?'sm':''}" data-i="${i}">${fmt(c)}</button>`).join('');
-  $('#choices').querySelectorAll('.ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i,b));
-  $('#tip').innerHTML='';$('#next').style.display='none';
+let bState = { whole: '', num: '', den: '', active: 'num' };
+
+function parseBlankTarget(ans) {
+  const raw = String(ans).trim();
+  const m = raw.match(/^(\$)?\s*(\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?)\s*(.*)$/);
+  if (!m) return null;
+  if (/[:(),IVXLC]/.test(raw) && !raw.includes('cm') && !raw.includes('mL')) return null;
+  const core = m[2].trim();
+  if (/^\d+\s+\d+\/\d+$/.test(core)) {
+    const [wh, fr] = core.split(/\s+/);
+    const [n, d] = fr.split('/');
+    return { type: 'mixed', prefix: m[1] || '', suffix: m[3] ? ' ' + m[3].trim() : '', val: +wh + (+n / +d) };
+  }
+  if (/^\d+\/\d+$/.test(core)) {
+    const [n, d] = core.split('/');
+    return { type: 'frac', prefix: m[1] || '', suffix: m[3] ? ' ' + m[3].trim() : '', val: +n / +d };
+  }
+  return { type: 'num', prefix: m[1] || '', suffix: m[3] ? ' ' + m[3].trim() : '', val: Number(core), hasDot: core.includes('.') };
 }
-function answer(i,btn){
-  if(G.lock)return;G.lock=true;const q=G.q,ok=String(q.c[i])===String(q.a);
-  if(q.tid){const s=S.st[q.tid]||[0,0];s[1]++;if(ok)s[0]++;S.st[q.tid]=s}
-  if(ok){G.ok++;G.streak++;let e=S.diff*G.mult;if(G.streak%5===0)e+=3;G.earn+=e;S.tok+=e;fly('+'+e+'🪙',btn);btn.classList.add('ok');beep(true);
-    $('#gMascot').innerHTML=mascot('happy',hat());$('#say').textContent=G.streak%5===0?w(`${G.streak} 連勝！+3 獎勵！`,`${G.streak} in a row! +3 bonus!`):pick(S.lang==='en'?['Great!','Awesome!','Correct!']:['好叻！','正呀！','答啱咗！']);
-    if(G.arrive&&q.capOf===G.arrive&&!S.cap[q.capOf]){S.cap[q.capOf]=1;confetti();toast('🛂 '+w('護照蓋印！','Passport stamped!'))}}
-  else{G.streak=0;btn.classList.add('no');beep(false);
-    $('#choices').querySelectorAll('.ch').forEach(b=>{if(String(q.c[+b.dataset.i])===String(q.a))b.classList.add('ok')});
-    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓解題步驟！',"That's OK, check the step-by-step guide!")}
-  $('#combo').textContent=G.streak>=2?'🔥'+G.streak:'';$('#gTok').textContent='🪙 '+S.tok;
+
+function setBField(f) {
+  bState.active = f;
+  ['whole', 'num', 'den'].forEach(k => {
+    const el = $('#bf-' + k);
+    if (el) el.classList.toggle('active', k === f);
+  });
+}
+
+function syncBDisplay() {
+  const t = G.q?.blank;
+  if (!t) return;
+  if (t.type === 'num') {
+    const el = $('#bf-num');
+    if (el) { el.textContent = bState.num || w('輸入答案', 'Tap numbers'); el.classList.toggle('empty', !bState.num); }
+  } else {
+    const wEl = $('#bf-whole'), nEl = $('#bf-num'), dEl = $('#bf-den');
+    if (wEl) { wEl.textContent = bState.whole || '?'; wEl.classList.toggle('empty', !bState.whole); }
+    if (nEl) { nEl.textContent = bState.num || w('分子', 'Top'); nEl.classList.toggle('empty', !bState.num); }
+    if (dEl) { dEl.textContent = bState.den || w('分母', 'Bottom'); dEl.classList.toggle('empty', !bState.den); }
+  }
+}
+
+function keyTap(k) {
+  if (G.lock) return;
+  const f = bState.active;
+  if (k === 'DEL') {
+    bState[f] = bState[f].slice(0, -1);
+  } else if (k === '.') {
+    if (!bState[f].includes('.') && bState[f].length < 7) bState[f] = (bState[f] || '0') + '.';
+  } else if (bState[f].length < (f === 'num' && G.q?.blank?.type === 'num' ? 8 : 3)) {
+    bState[f] += k;
+  }
+  syncBDisplay();
+}
+
+function submitBlank() {
+  if (G.lock) return;
+  const t = G.q.blank;
+  let userVal = NaN, hasInput = false;
+  if (t.type === 'num') {
+    hasInput = bState.num.trim() !== '';
+    userVal = Number(bState.num);
+  } else {
+    const wh = t.type === 'mixed' ? Number(bState.whole) : 0;
+    const n = Number(bState.num), d = Number(bState.den);
+    hasInput = bState.num !== '' && bState.den !== '' && (t.type !== 'mixed' || bState.whole !== '');
+    if (hasInput && d > 0) userVal = wh + (n / d);
+  }
+  if (!hasInput) {
+    toast(w('請填寫所有空格！', 'Fill in all boxes!'));
+    return;
+  }
+  const ok = Number.isFinite(userVal) && Math.abs(userVal - t.val) < 1e-6;
+  answer(-1, $('#bwrap'), ok);
+}
+
+function renderQ() {
+  const q = G.q;
+  $('#bar').style.width = (G.i / G.n * 100) + '%';
+  $('#gTok').textContent = '🪙 ' + S.tok;
+  $('#combo').textContent = G.streak >= 2 ? '🔥' + G.streak : '';
+  $('#gMascot').innerHTML = mascot('normal', hat());
+  const ac = G.arrive && C.find(x => x.id === G.arrive);
+  $('#say').textContent = ac ? w(`🛬 歡迎來到${ac.zh}！答啱有護照印章！`, `🛬 Welcome to ${ac.en}! Answer for a passport stamp!`) : G.i === 0 ? w('加油！', 'You can do it!') : w(`第 ${G.i + 1} / ${G.n} 題`, `Question ${G.i + 1} of ${G.n}`);
+  $('#qzh').innerHTML = fmt(S.lang === 'en' ? q.en : q.zh);
+  $('#qen').innerHTML = S.lang === 'both' ? fmt(q.en) : '';
+  $('#vis').innerHTML = q.v || '';
+
+  const target = !G.arrive && q.tid !== 'geo' ? parseBlankTarget(q.a) : null;
+  const useBlank = target && Math.random() < 0.35;
+
+  if (useBlank) {
+    q.blank = target;
+    bState = { whole: '', num: '', den: '', active: target.type === 'mixed' ? 'whole' : 'num' };
+    $('#choices').style.display = 'block';
+    let boxHtml = '';
+    if (target.type === 'num') {
+      boxHtml = `<div id="bwrap" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px">
+        ${target.prefix ? `<span style="font-size:28px;font-weight:900;color:#fff">${target.prefix}</span>` : ''}
+        <div class="blank-disp empty active" id="bf-num" style="flex:1" onclick="setBField('num')">${w('輸入答案', 'Tap numbers')}</div>
+        ${target.suffix ? `<span style="font-size:24px;font-weight:900;color:#fff">${target.suffix}</span>` : ''}
+      </div>`;
+    } else {
+      boxHtml = `<div id="bwrap" class="fbox-wrap">
+        ${target.prefix ? `<span style="font-size:28px;font-weight:900;color:#fff">${target.prefix}</span>` : ''}
+        ${target.type === 'mixed' ? `<div class="blank-disp fbox-whole empty active" id="bf-whole" onclick="setBField('whole')">?</div>` : ''}
+        <div class="fbox-stack">
+          <div class="blank-disp empty ${target.type === 'frac' ? 'active' : ''}" id="bf-num" onclick="setBField('num')">${w('分子', 'Top')}</div>
+          <div class="fbox-bar"></div>
+          <div class="blank-disp empty" id="bf-den" onclick="setBField('den')">${w('分母', 'Bottom')}</div>
+        </div>
+        ${target.suffix ? `<span style="font-size:24px;font-weight:900;color:#fff">${target.suffix}</span>` : ''}
+      </div>`;
+    }
+    const lastRow = target.type === 'num' && target.hasDot ? ['.', '0', 'DEL'] : ['', '0', 'DEL'];
+    const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', ...lastRow, 'OK'];
+    $('#choices').innerHTML = `<div class="blank-box">${boxHtml}<div class="kpad">
+      ${keys.map(k => {
+        if (!k) return `<div></div>`;
+        if (k === 'DEL') return `<button class="kbtn del" onclick="keyTap('DEL')">⌫</button>`;
+        if (k === 'OK') return `<button class="kbtn okbtn" onclick="submitBlank()">✔ ${w('確定', 'Submit')}</button>`;
+        return `<button class="kbtn" onclick="keyTap('${k}')">${k}</button>`;
+      }).join('')}
+    </div></div>`;
+  } else {
+    q.blank = null;
+    $('#choices').style.display = 'grid';
+    $('#choices').innerHTML = q.c.map((c, i) => `<button class="ch ${String(c).length > 7 ? 'sm' : ''}" data-i="${i}">${fmt(c)}</button>`).join('');
+    $('#choices').querySelectorAll('.ch').forEach(b => b.onclick = () => answer(+b.dataset.i, b));
+  }
+  $('#tip').innerHTML = '';
+  $('#next').style.display = 'none';
+}
+
+function answer(i, btn, forceOk) {
+  if (G.lock) return;
+  G.lock = true;
+  const q = G.q;
+  const ok = forceOk !== undefined ? forceOk : String(q.c[i]) === String(q.a);
+  if (q.tid) { const s = S.st[q.tid] ||; s[1]++; if (ok) s[0]++; S.st[q.tid] = s; }
+  if (ok) {
+    G.ok++; G.streak++; let e = S.diff * G.mult; if (G.streak % 5 === 0) e += 3; G.earn += e; S.tok += e;
+    fly('+' + e + '🪙', btn); btn.classList.add('ok'); beep(true);
+    $('#gMascot').innerHTML = mascot('happy', hat());
+    $('#say').textContent = G.streak % 5 === 0 ? w(`${G.streak} 連勝！+3 獎勵！`, `${G.streak} in a row! +3 bonus!`) : pick(S.lang === 'en' ? ['Great!', 'Awesome!', 'Correct!'] : ['好叻！', '正呀！', '答啱咗！']);
+    if (G.arrive && q.capOf === G.arrive && !S.cap[q.capOf]) { S.cap[q.capOf] = 1; confetti(); toast('🛂 ' + w('護照蓋印！', 'Passport stamped!')); }
+  } else {
+    G.streak = 0; btn.classList.add('no'); beep(false);
+    if (!q.blank) {
+      $('#choices').querySelectorAll('.ch').forEach(b => { if (String(q.c[+b.dataset.i]) === String(q.a)) b.classList.add('ok'); });
+    }
+    $('#gMascot').innerHTML = mascot('sad', hat());
+    $('#say').textContent = w('唔緊要，睇吓解題步驟！', "That's OK, check the step-by-step guide!");
+  }
+  $('#combo').textContent = G.streak >= 2 ? '🔥' + G.streak : '';
+  $('#gTok').textContent = '🪙 ' + S.tok;
   const rawTip = tipT(q.tip);
   if (ok) {
     $('#tip').innerHTML = '✅ ' + fmt(rawTip);
   } else {
-    // LVG Visual Step-by-Step Worked Example Card
     const steps = String(rawTip).split(/[；;]/).map(s => s.trim()).filter(Boolean);
-    const stepHtml = steps.map((st, idx) => `<div style="margin:5px 0"><b>${w('步驟','Step')} ${idx+1}:</b> ${fmt(st)}</div>`).join('');
+    const stepHtml = steps.map((st, idx) => `<div style="margin:5px 0"><b>${w('步驟', 'Step')} ${idx + 1}:</b> ${fmt(st)}</div>`).join('');
     $('#tip').innerHTML = `<div style="background:rgba(255,255,255,.96);color:#2d2357;border-radius:18px;padding:14px 18px;text-align:left;max-width:580px;margin:0 auto;box-shadow:0 4px 0 rgba(0,0,0,.15)">
-      <div style="font-size:16px;font-weight:900;color:#1f6fb2;margin-bottom:6px">📘 ${w('解題小教室 (LVG)','Step-by-Step Guide (LVG)')}</div>
+      <div style="font-size:16px;font-weight:900;color:#1f6fb2;margin-bottom:6px">📘 ${w('解題小教室 (LVG)', 'Step-by-Step Guide (LVG)')}</div>
       ${stepHtml}
-      <div style="margin-top:8px;padding-top:6px;border-top:2px dashed #cce3fa;color:#2fb36b">✔ ${w('正確答案','Correct Answer')}: <b>${fmt(q.a)}</b></div>
+      <div style="margin-top:8px;padding-top:6px;border-top:2px dashed #cce3fa;color:#2fb36b">✔ ${w('正確答案', 'Correct Answer')}: <b>${fmt(q.a)}</b></div>
     </div>`;
   }
-
-
-  G.i++;save();$('#bar').style.width=(G.i/G.n*100)+'%';
-  if(ok)G.tm=setTimeout(nextQ,1500);
-  else{const n=$('#next');n.textContent=(G.i>=G.n?(G.arrive?w('入境','Enter'):w('看結果','Results')):w('下一題','Next'))+' ▶';n.style.display='block'}
+  G.i++; save(); $('#bar').style.width = (G.i / G.n * 100) + '%';
+  if (ok) G.tm = setTimeout(nextQ, 1500);
+  else { const n = $('#next'); n.textContent = (G.i >= G.n ? (G.arrive ? w('入境', 'Enter') : w('看結果', 'Results')) : w('下一題', 'Next')) + ' ▶'; n.style.display = 'block'; }
 }
+
+
+
+
+  
 function quit(){clearTimeout(G.tm);toMap()}
 function finish(){
   if(G.arrive){here=G.arrive;save();openCountry(G.arrive);return}
