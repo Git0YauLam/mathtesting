@@ -2571,6 +2571,7 @@ function answer(i, btn, forceOk) {
   const q = G.q;
   const ok = forceOk !== undefined ? forceOk : String(q.c[i]) === String(q.a);
   if (q.tid) { const s = S.st[q.tid] ||; s[1]++; if (ok) s[0]++; S.st[q.tid] = s; }
+
   if (ok) {
     G.ok++; G.streak++; let e = S.diff * G.mult; if (G.streak % 5 === 0) e += 3; G.earn += e; S.tok += e;
     fly('+' + e + '🪙', btn); btn.classList.add('ok'); beep(true);
