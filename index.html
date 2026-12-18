@@ -225,22 +225,36 @@
     </div>
   </div>
 
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+    <select id="lang-select" onchange="setLanguage(this.value)" title="Language / 語言"
+      class="glass rounded-xl px-2.5 h-10 text-xs font-bold text-sky-100 border border-sky-400/30 focus:outline-none">
+      <option value="both">EN + 繁中</option>
+      <option value="zh">繁體中文</option>
+      <option value="en">English</option>
+    </select>
     <button id="btn-sound" onclick="toggleSound()" title="Toggle Sound"
       class="glass rounded-xl w-10 h-10 flex items-center justify-center text-base hover:border-sky-400 transition active:scale-95">
       🔊
     </button>
-    <button id="btn-redeem" onclick="openRedeem()" title="Redeem Country Characteristics"
-      class="glass glass-gold rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-amber-200 hover:text-white transition active:scale-95">
-      <span>🏅</span><span class="hidden md:inline">Vault</span><span id="hud-redeemed-count" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px]">0</span>
+    <button id="btn-collection" onclick="openCollection()" title="Collection"
+      class="glass rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-emerald-200 hover:text-white transition active:scale-95">
+      <span>📘</span><span class="hidden lg:inline" id="lbl-collection">Collection</span>
     </button>
-    <button id="btn-settings" onclick="openSettings()" title="Explorer & Parent Settings"
-      class="glass rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-sky-100 hover:text-white hover:border-amber-300/70 transition active:scale-95">
-      <span>⚙️</span><span class="hidden md:inline">Setup</span>
+    <button id="btn-quiz" onclick="openCapitalQuiz()" title="Flag & Capital Test"
+      class="glass rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-sky-200 hover:text-white transition active:scale-95">
+      <span>🚩</span><span class="hidden lg:inline" id="lbl-quiz">Flag Quiz</span>
+    </button>
+    <button id="btn-redeem" onclick="openRedeem()" title="Redeem Tokens"
+      class="glass glass-gold rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-amber-200 hover:text-white transition active:scale-95">
+      <span>🏅</span><span class="hidden md:inline" id="lbl-vault">Vault</span><span id="hud-redeemed-count" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px]">0</span>
+    </button>
+    <button id="btn-settings" onclick="openSettings()" title="Settings"
+      class="glass rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-sky-100 hover:text-white hover:border-amber-300/70 transition active:scale-95">
+      <span>⚙️</span><span class="hidden md:inline" id="lbl-setup">Setup</span>
     </button>
     <button onclick="resetCamera()" title="Reset Zoom"
-      class="glass rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-sky-200 hover:text-white hover:border-sky-400 transition active:scale-95">
-      <span>↺</span><span class="hidden sm:inline">Reset View</span>
+      class="glass rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-sky-200 hover:text-white hover:border-sky-400 transition active:scale-95">
+      <span>↺</span>
     </button>
   </div>
 </div>
@@ -366,11 +380,12 @@
   <div id="panel-curriculum" class="hidden space-y-4 mb-4">
     <div>
       <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">Difficulty / Grade Band</label>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button type="button" id="grade-y34" onclick="setGradeBand('y34')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 3–4<br><span class="text-[10px] text-sky-300 font-normal">Foundations</span></button>
-        <button type="button" id="grade-y56" onclick="setGradeBand('y56')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 5–6<br><span class="text-[10px] text-sky-300 font-normal">Ratios &amp; Scale</span></button>
-        <button type="button" id="grade-y78" onclick="setGradeBand('y78')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 7–8<br><span class="text-[10px] text-sky-300 font-normal">Rates &amp; Negatives</span></button>
-        <button type="button" id="grade-all" onclick="setGradeBand('all')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">All Grades<br><span class="text-[10px] text-sky-300 font-normal">Full World</span></button>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button type="button" id="grade-y12" onclick="setGradeBand('y12')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 1–2<br><span class="text-[10px] text-sky-300 font-normal">小一・小二</span></button>
+        <button type="button" id="grade-y34" onclick="setGradeBand('y34')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 3–4<br><span class="text-[10px] text-sky-300 font-normal">小三・小四</span></button>
+        <button type="button" id="grade-y56" onclick="setGradeBand('y56')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 5–6<br><span class="text-[10px] text-sky-300 font-normal">小五・小六</span></button>
+        <button type="button" id="grade-y78" onclick="setGradeBand('y78')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 7–8<br><span class="text-[10px] text-sky-300 font-normal">國一・國二</span></button>
+        <button type="button" id="grade-all" onclick="setGradeBand('all')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">All Grades<br><span class="text-[10px] text-sky-300 font-normal">全部年級</span></button>
       </div>
     </div>
     <div>
@@ -440,6 +455,45 @@
       </div>
     </div>
     <div id="redeem-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+  </div>
+</div>
+
+
+<!-- Collection / Passport Modal -->
+<div id="collection-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Passport &amp; Tokens • 護照收藏</div>
+        <h2 id="col-title" class="text-xl font-black text-white">Collection</h2>
+        <p id="col-summary" class="text-xs text-slate-300 mt-0.5"></p>
+      </div>
+      <button onclick="closeCollection()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+    </div>
+    <div id="collection-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+  </div>
+</div>
+
+<!-- Flag & Capital Quiz Modal -->
+<div id="quiz-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-5 sm:p-6 max-w-lg w-full">
+    <div class="flex items-start justify-between gap-3 mb-3">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">World Geography Challenge • 國旗與首都</div>
+        <h2 class="text-xl font-black text-white">Flag &amp; Capital Test</h2>
+      </div>
+      <button onclick="closeCapitalQuiz()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+    </div>
+    <div class="text-center my-4 p-4 rounded-2xl bg-slate-900/70 border border-sky-400/25">
+      <div id="qz-flag" class="text-6xl mb-2">🇦🇺</div>
+      <div id="qz-country" class="text-lg font-black text-white"></div>
+      <div id="qz-prompt" class="text-xs text-sky-200 mt-1"></div>
+    </div>
+    <div id="qz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+    <div id="qz-feedback" class="text-xs font-bold text-amber-300 min-h-[20px] mb-3"></div>
+    <div class="flex justify-end">
+      <button onclick="nextCapitalQuiz()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 font-black text-xs">Next Flag →</button>
+    </div>
   </div>
 </div>
 
@@ -767,7 +821,7 @@ function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     return {
-      gradeBand: ['y34', 'y56', 'y78', 'all'].includes(p.gradeBand) ? p.gradeBand : 'all',
+      gradeBand: ['y12', 'y34', 'y56', 'y78', 'all'].includes(p.gradeBand) ? p.gradeBand : 'all',
       topic: p.topic || 'ALL',
       hints: p.hints !== false,
       sound: p.sound !== false,
@@ -1396,7 +1450,8 @@ function getFilteredHubs() {
   return HUBS.filter(h => {
     const gradeOk =
       state.gradeBand === 'all' ||
-      (state.gradeBand === 'y34' && h.diff === 1) ||
+      (state.gradeBand === 'y12' && h.diff === 1) ||
+      (state.gradeBand === 'y34' && h.diff <= 2) ||
       (state.gradeBand === 'y56' && h.diff <= 2) ||
       (state.gradeBand === 'y78' && h.diff >= 2);
     const topicOk = state.topic === 'ALL' || h.missionType === state.topic;
@@ -1418,7 +1473,7 @@ function switchSettingsTab(tab) {
 }
 
 function renderCurriculumControls() {
-  ['y34', 'y56', 'y78', 'all'].forEach(g => {
+  ['y12', 'y34', 'y56', 'y78', 'all'].forEach(g => {
     document.getElementById(`grade-${g}`).classList.toggle('selected', state.gradeBand === g);
   });
   const topics = ['ALL', ...Array.from(new Set(HUBS.map(h => h.missionType)))];
@@ -1501,7 +1556,7 @@ function renderRedeemGrid() {
   const grid = document.getElementById('redeem-grid');
   grid.innerHTML = HUBS.map(h => {
     const trait = COUNTRY_TRAITS[h.id];
-    const owned = state.redeemed.includes(h.id);
+    const owned = state.redeemed.includes(h.id); const ticketLabel = `🎟️ ${h.name} Boarding Pass`;
     const canAfford = state.score >= trait.cost;
     return `<div class="rounded-2xl p-3.5 border ${owned ? 'bg-emerald-950/45 border-amber-400/60' : 'bg-slate-900/70 border-sky-400/20'} flex flex-col justify-between gap-2.5">
       <div>
@@ -1510,7 +1565,7 @@ function renderRedeemGrid() {
           <span class="text-lg">${trait.badge}</span>
         </div>
         <div class="text-xs font-bold text-amber-300 mt-1">${trait.title}</div>
-        <div class="text-[11px] text-emerald-200 font-semibold mt-0.5">🍽️ Food: ${trait.food} • Avatar Upgrade: ${trait.avatarGear}</div>
+        <div class="text-[11px] text-emerald-200 font-semibold mt-0.5">🎟️ ${ticketLabel} • 🍽️ ${trait.food} • 🧭 ${trait.avatarGear}</div>
         <div class="text-[11px] text-slate-300 mt-0.5">${trait.desc}</div>
       </div>
       <div class="flex items-center justify-between pt-1">
@@ -1536,9 +1591,183 @@ function redeemTrait(hubId) {
   renderRedeemGrid();
 }
 
+
+const LANG_KEY = 'atlas_math_lang_v1';
+const I18N = {
+  en: {
+    title: 'Atlas Command — Math Around the World',
+    score: 'Score', streak: 'Streak', hubs: 'Hubs',
+    vault: 'Vault', setup: 'Setup', reset: 'Reset View', deploy: 'Deploy to',
+    activeTarget: 'Active Target', unlockedHub: 'Unlocked Hub', conquered: 'Conquered', supplyLine: 'Supply Line',
+    settingsTitle: 'Expedition Settings',
+    tabExplorer: 'Explorer', tabCurriculum: 'Grade & Topics', tabParent: 'Parent Controls',
+    redeemTitle: 'Redeem Country Characteristics',
+    redeemSub: 'Spend tokens earned from maths missions to redeem tickets, foods & avatar upgrades.',
+    collectionTitle: 'Passport & Collection',
+    capitalTest: 'Flag & Capital Quiz',
+    nextDest: 'Next Destination →',
+    done: 'Done',
+    boy: 'Boy', girl: 'Girl',
+    ranks: ['Junior Navigator', 'Route Analyst', 'Orbital Scout', 'Flight Commander', 'Master Cartographer']
+  },
+  zh: {
+    title: '阿特拉斯指揮中心 — 世界數學大冒險',
+    score: '分數', streak: '連勝', hubs: '據點',
+    vault: '兌換庫', setup: '設定', reset: '重設視角', deploy: '前往',
+    activeTarget: '目前目標', unlockedHub: '已解鎖據點', conquered: '已征服', supplyLine: '補給線',
+    settingsTitle: '探險設定',
+    tabExplorer: '探險家', tabCurriculum: '年級與主題', tabParent: '家長設定',
+    redeemTitle: '兌換國家特色與美食',
+    redeemSub: '使用數學任務獲得的代幣，兌換機票、特色美食與角色升級。',
+    collectionTitle: '護照與收藏冊',
+    capitalTest: '國旗與首都挑戰',
+    nextDest: '下一站 →',
+    done: '完成',
+    boy: '男孩', girl: '女孩',
+    ranks: ['初級領航員', '路線分析師', '軌道偵察兵', '飛行指揮官', '首席製圖師']
+  },
+  both: {
+    title: 'Atlas Command 世界數學大冒險',
+    score: 'Score 分數', streak: 'Streak 連勝', hubs: 'Hubs 據點',
+    vault: 'Vault 兌換', setup: 'Setup 設定', reset: 'Reset 重設', deploy: 'Deploy 前往',
+    activeTarget: 'Active 目標', unlockedHub: 'Unlocked 解鎖', conquered: 'Conquered 征服', supplyLine: 'Supply 補給',
+    settingsTitle: 'Settings 探險設定',
+    tabExplorer: 'Explorer 角色', tabCurriculum: 'Grade 年級主題', tabParent: 'Parent 家長',
+    redeemTitle: 'Redeem 兌換國家特色',
+    redeemSub: 'Spend tokens for tickets, foods & avatar upgrades 用代幣兌換機票、美食與升級',
+    collectionTitle: 'Collection 護照收藏',
+    capitalTest: 'Flag & Capital 國旗首都',
+    nextDest: 'Next 下一站 →',
+    done: 'Done 完成',
+    boy: 'Boy 男孩', girl: 'Girl 女孩',
+    ranks: ['Junior Navigator 初級領航員', 'Route Analyst 路線分析師', 'Orbital Scout 軌道偵察兵', 'Flight Commander 飛行指揮官', 'Master Cartographer 首席製圖師']
+  }
+};
+
+function loadLang() {
+  try {
+    const v = localStorage.getItem(LANG_KEY);
+    return ['en', 'zh', 'both'].includes(v) ? v : 'both';
+  } catch (_) { return 'both'; }
+}
+function saveLang(v) {
+  try { localStorage.setItem(LANG_KEY, v); } catch (_) {}
+}
+
+// Capital & Flag quiz bank for kids
+const CAPITAL_QUIZZES = [
+  { hubId: 'sydney', flag: '🇦🇺', country: 'Australia', zhCountry: '澳洲', capital: 'Canberra', zhCapital: '坎培拉', options: ['Sydney', 'Melbourne', 'Canberra', 'Brisbane'], answer: 2 },
+  { hubId: 'tokyo', flag: '🇯🇵', country: 'Japan', zhCountry: '日本', capital: 'Tokyo', zhCapital: '東京', options: ['Kyoto', 'Osaka', 'Tokyo', 'Sapporo'], answer: 2 },
+  { hubId: 'singapore', flag: '🇸🇬', country: 'Singapore', zhCountry: '新加坡', capital: 'Singapore', zhCapital: '新加坡市', options: ['Singapore', 'Johor', 'Batam', 'Penang'], answer: 0 },
+  { hubId: 'cairo', flag: '🇪🇬', country: 'Egypt', zhCountry: '埃及', capital: 'Cairo', zhCapital: '開羅', options: ['Alexandria', 'Cairo', 'Giza', 'Luxor'], answer: 1 },
+  { hubId: 'rome', flag: '🇮🇹', country: 'Italy', zhCountry: '義大利', capital: 'Rome', zhCapital: '羅馬', options: ['Milan', 'Venice', 'Florence', 'Rome'], answer: 3 },
+  { hubId: 'paris', flag: '🇫🇷', country: 'France', zhCountry: '法國', capital: 'Paris', zhCapital: '巴黎', options: ['Lyon', 'Paris', 'Nice', 'Marseille'], answer: 1 },
+  { hubId: 'london', flag: '🇬🇧', country: 'United Kingdom', zhCountry: '英國', capital: 'London', zhCapital: '倫敦', options: ['Edinburgh', 'London', 'Dublin', 'Cardiff'], answer: 1 },
+  { hubId: 'reykjavik', flag: '🇮🇸', country: 'Iceland', zhCountry: '冰島', capital: 'Reykjavik', zhCapital: '雷克雅維克', options: ['Oslo', 'Reykjavik', 'Bergen', 'Helsinki'], answer: 1 },
+  { hubId: 'newyork', flag: '🇺🇸', country: 'USA', zhCountry: '美國', capital: 'Washington, D.C.', zhCapital: '華盛頓特區', options: ['New York', 'Los Angeles', 'Washington, D.C.', 'Chicago'], answer: 2 },
+  { hubId: 'lima', flag: '🇵🇪', country: 'Peru', zhCountry: '秘魯', capital: 'Lima', zhCapital: '利馬', options: ['Cusco', 'Lima', 'Quito', 'Bogotá'], answer: 1 },
+  { hubId: 'rio', flag: '🇧🇷', country: 'Brazil', zhCountry: '巴西', capital: 'Brasília', zhCapital: '巴西利亞', options: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'], answer: 2 },
+  { hubId: 'capetown', flag: '🇿🇦', country: 'South Africa', zhCountry: '南非', capital: 'Pretoria (Cape Town Leg.)', zhCapital: '普利托利亞／開普敦', options: ['Johannesburg', 'Durban', 'Pretoria (Cape Town Leg.)', 'Nairobi'], answer: 2 }
+];
+
+let currentLang = loadLang();
+let quizIndex = 0;
+
+function tText(key) {
+  const dict = I18N[currentLang] || I18N.both;
+  return dict[key] ?? I18N.en[key] ?? key;
+}
+
+function setLanguage(lang) {
+  currentLang = ['en', 'zh', 'both'].includes(lang) ? lang : 'both';
+  saveLang(currentLang);
+  applyLanguage();
+}
+
+function applyLanguage() {
+  const sel = document.getElementById('lang-select');
+  if (sel) sel.value = currentLang;
+  document.title = tText('title');
+  const map = {
+    'lbl-collection': 'collectionTitle',
+    'lbl-quiz': 'capitalTest',
+    'lbl-vault': 'vault',
+    'lbl-setup': 'setup'
+  };
+  Object.entries(map).forEach(([id, k]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = tText(k).split(' ')[0];
+  });
+  updateHUD();
+}
+
+function openCollection() {
+  playTone('click');
+  document.getElementById('col-title').textContent = tText('collectionTitle');
+  document.getElementById('col-summary').textContent = `Tokens: ${state.score} • Conquered: ${state.conquered.length}/12 • Redeemed Passes & Traits: ${state.redeemed.length}/12`;
+  const grid = document.getElementById('collection-grid');
+  grid.innerHTML = HUBS.map(h => {
+    const trait = COUNTRY_TRAITS[h.id];
+    const done = state.conquered.includes(h.id);
+    const redeemed = state.redeemed.includes(h.id);
+    const nameLabel = currentLang === 'zh' ? `${trait.flag} ${h.country}` : currentLang === 'both' ? `${trait.flag} ${h.country} (${h.name})` : `${trait.flag} ${h.country}`;
+    return `<div class="rounded-2xl p-3 border ${redeemed ? 'bg-amber-950/35 border-amber-400/60' : 'bg-slate-900/70 border-sky-400/20'}">
+      <div class="font-black text-sm text-white">${nameLabel} ${done ? '✓' : ''}</div>
+      <div class="text-[11px] text-sky-200 mt-0.5">🎟️ Ticket: ${redeemed ? 'Collected' : 'Locked'} • 🍽️ ${trait.food}</div>
+      <div class="text-[11px] text-amber-300 mt-0.5">Avatar Upgrade: ${trait.avatarGear} ${trait.title}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('collection-modal').classList.remove('hidden');
+}
+function closeCollection() {
+  playTone('click');
+  document.getElementById('collection-modal').classList.add('hidden');
+}
+
+function openCapitalQuiz() {
+  playTone('click');
+  quizIndex = 0;
+  renderCapitalQuiz();
+  document.getElementById('quiz-modal').classList.remove('hidden');
+}
+function closeCapitalQuiz() {
+  playTone('click');
+  document.getElementById('quiz-modal').classList.add('hidden');
+}
+function renderCapitalQuiz() {
+  const q = CAPITAL_QUIZZES[quizIndex % CAPITAL_QUIZZES.length];
+  document.getElementById('qz-flag').textContent = q.flag;
+  document.getElementById('qz-country').textContent = currentLang === 'zh' ? q.zhCountry : currentLang === 'both' ? `${q.country} • ${q.zhCountry}` : q.country;
+  document.getElementById('qz-prompt').textContent = currentLang === 'zh' ? '選出這個國家的首都（答對 +50 代幣）' : 'Pick the capital city (+50 tokens on correct answer)';
+  document.getElementById('qz-feedback').textContent = '';
+  const wrap = document.getElementById('qz-options');
+  wrap.innerHTML = q.options.map((opt, idx) =>
+    `<button type="button" onclick="checkCapitalQuiz(${idx})" class="choice-btn rounded-xl px-3.5 py-2.5 text-xs font-bold text-white text-left">${opt}</button>`
+  ).join('');
+}
+function checkCapitalQuiz(idx) {
+  const q = CAPITAL_QUIZZES[quizIndex % CAPITAL_QUIZZES.length];
+  const fb = document.getElementById('qz-feedback');
+  if (idx === q.answer) {
+    playTone('correct');
+    state.score += 50;
+    updateHUD();
+    fb.textContent = `✅ Correct! ${q.capital} (${q.zhCapital}) +50 tokens!`;
+  } else {
+    playTone('wrong');
+    fb.textContent = `🧭 Capital: ${q.capital} (${q.zhCapital})`;
+  }
+}
+function nextCapitalQuiz() {
+  playTone('click');
+  quizIndex = (quizIndex + 1) % CAPITAL_QUIZZES.length;
+  renderCapitalQuiz();
+}
+
 // Boot
 window.addEventListener('load', () => {
   document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+  applyLanguage();
   initWorldMap();
   if (!hasSavedCharacter()) {
     openSettings(true);
