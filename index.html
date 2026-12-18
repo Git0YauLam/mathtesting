@@ -209,44 +209,48 @@ au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo
 nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
 
-const flagImg = (id) => {
-  const S = {
-    hk: `<rect width="60" height="40" fill="#de2910"/><g transform="translate(30,20)"><g id="hk-p"><path d="M0,0 C-4,-5 -4,-11 0,-13 C4,-11 4,-5 0,0" fill="#fff"/><circle cx="0" cy="-7" r="1" fill="#de2910"/></g><use href="#hk-p" transform="rotate(72)"/><use href="#hk-p" transform="rotate(144)"/><use href="#hk-p" transform="rotate(216)"/><use href="#hk-p" transform="rotate(288)"/></g>`,
-    cn: `<rect width="60" height="40" fill="#de2910"/><polygon points="12,6 14,12 20,12 15,15 17,21 12,17 7,21 9,15 4,12 10,12" fill="#ffde00"/>`,
-    jp: `<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="11" fill="#bc002d"/>`,
-    kr: `<rect width="60" height="40" fill="#fff"/><path d="M30,10 A10,10 0 0,1 30,30 A5,5 0 0,1 30,20 A5,5 0 0,0 30,10 Z" fill="#cd2e3a"/><path d="M30,30 A10,10 0 0,1 30,10 A5,5 0 0,1 30,20 A5,5 0 0,0 30,30 Z" fill="#0047a0"/>`,
-    th: `<rect width="60" height="40" fill="#a51931"/><rect y="7" width="60" height="26" fill="#f4f5f8"/><rect y="13" width="60" height="14" fill="#2d2a4a"/>`,
-    sg: `<rect width="60" height="20" fill="#ef3340"/><rect y="20" width="60" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#fff"/><circle cx="18" cy="10" r="5" fill="#ef3340"/>`,
-    my: `<rect width="60" height="40" fill="#cc0001"/><path d="M0,5H60M0,13H60M0,21H60M0,29H60M0,37H60" stroke="#fff" stroke-width="3"/><rect width="30" height="22" fill="#010066"/><circle cx="14" cy="11" r="6" fill="#ffcc00"/><circle cx="16" cy="11" r="5" fill="#010066"/>`,
-    vn: `<rect width="60" height="40" fill="#da251d"/><polygon points="30,9 33,18 42,18 35,23 37,32 30,26 23,32 25,23 18,18 27,18" fill="#ffff00"/>`,
-    ph: `<rect width="60" height="20" fill="#0038a8"/><rect y="20" width="60" height="20" fill="#ce1126"/><polygon points="0,0 26,20 0,40" fill="#fff"/><circle cx="9" cy="20" r="4" fill="#fcd116"/>`,
-    in: `<rect width="60" height="13.3" fill="#ff9933"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#138808"/><circle cx="30" cy="20" r="5" fill="none" stroke="#000080" stroke-width="1.5"/>`,
-    ae: `<rect width="60" height="13.3" fill="#00732f"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><rect width="16" height="40" fill="#ff0000"/>`,
-    tr: `<rect width="60" height="40" fill="#e30a17"/><circle cx="24" cy="20" r="9" fill="#fff"/><circle cx="27" cy="20" r="7" fill="#e30a17"/><polygon points="36,20 42,18 39,23 39,17 42,22" fill="#fff"/>`,
-    uk: `<rect width="60" height="40" fill="#012169"/><path d="M0,0L60,40M60,0L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0L60,40M60,0L0,40" stroke="#c8102e" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="11"/><path d="M30,0V40M0,20H60" stroke="#c8102e" stroke-width="6"/>`,
-    fr: `<rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ed2939"/>`,
-    de: `<rect width="60" height="13.3" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/><rect y="26.7" width="60" height="13.3" fill="#ffce00"/>`,
-    it: `<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>`,
-    es: `<rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/><circle cx="18" cy="20" r="4" fill="#aa151b"/>`,
-    ch: `<rect width="60" height="40" fill="#d52b1e"/><rect x="26" y="8" width="8" height="24" fill="#fff"/><rect x="18" y="16" width="24" height="8" fill="#fff"/>`,
-    nl: `<rect width="60" height="13.3" fill="#ae1c28"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#21468b"/>`,
-    ru: `<rect width="60" height="13.3" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#0039a6"/><rect y="26.7" width="60" height="13.3" fill="#d52b1e"/>`,
-    gr: `<rect width="60" height="40" fill="#0d5eaf"/><path d="M0,7H60M0,16H60M0,25H60M0,34H60" stroke="#fff" stroke-width="4.5"/><rect width="24" height="22" fill="#0d5eaf"/><path d="M12,0V22M0,11H24" stroke="#fff" stroke-width="4.5"/>`,
-    us: `<rect width="60" height="40" fill="#b22234"/><path d="M0,5H60M0,12H60M0,19H60M0,26H60M0,33H60" stroke="#fff" stroke-width="3"/><rect width="26" height="22" fill="#3c3b6e"/>`,
-    ca: `<rect width="15" height="40" fill="#ff0000"/><rect x="15" width="30" height="40" fill="#fff"/><rect x="45" width="15" height="40" fill="#ff0000"/><polygon points="30,10 34,20 40,18 36,25 32,25 32,31 28,31 28,25 24,25 20,18 26,20" fill="#ff0000"/>`,
-    mx: `<rect width="20" height="40" fill="#006847"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/><circle cx="30" cy="20" r="4" fill="#8b5a2b"/>`,
-    br: `<rect width="60" height="40" fill="#009c3b"/><polygon points="30,4 54,20 30,36 6,20" fill="#ffdf00"/><circle cx="30" cy="20" r="8" fill="#002776"/>`,
-    ar: `<rect width="60" height="13.3" fill="#74acdf"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#74acdf"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/>`,
-    pe: `<rect width="20" height="40" fill="#d91023"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#d91023"/>`,
-    eg: `<rect width="60" height="13.3" fill="#ce1126"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><circle cx="30" cy="20" r="3.5" fill="#c09300"/>`,
-    za: `<rect width="60" height="20" fill="#e03c31"/><rect y="20" width="60" height="20" fill="#001489"/><polygon points="0,0 28,20 0,40" fill="#000"/><path d="M0,4L24,20L0,36M24,20H60" fill="none" stroke="#007749" stroke-width="7"/>`,
-    ke: `<rect width="60" height="12" fill="#000"/><rect y="14" width="60" height="12" fill="#bb0000"/><rect y="28" width="60" height="12" fill="#006600"/><ellipse cx="30" cy="20" rx="5" ry="9" fill="#bb0000" stroke="#fff" stroke-width="1.5"/>`,
-    ma: `<rect width="60" height="40" fill="#c1272d"/><polygon points="30,11 33,20 42,20 35,25 37,33 30,28 23,33 25,25 18,20 27,20" fill="none" stroke="#006233" stroke-width="2"/>`,
-    au: `<rect width="60" height="40" fill="#00008b"/><path d="M0,0L26,20M26,0L0,20" stroke="#fff" stroke-width="3"/><path d="M13,0V20M0,10H26" stroke="#fff" stroke-width="5"/><path d="M13,0V20M0,10H26" stroke="#ff0000" stroke-width="3"/><circle cx="13" cy="30" r="3.5" fill="#fff"/><circle cx="45" cy="10" r="2" fill="#fff"/><circle cx="40" cy="20" r="2" fill="#fff"/><circle cx="50" cy="18" r="2" fill="#fff"/><circle cx="45" cy="30" r="2" fill="#fff"/>`,
-    nz: `<rect width="60" height="40" fill="#00247d"/><path d="M0,0L26,20M26,0L0,20" stroke="#fff" stroke-width="3"/><path d="M13,0V20M0,10H26" stroke="#fff" stroke-width="5"/><path d="M13,0V20M0,10H26" stroke="#cc142b" stroke-width="3"/><circle cx="45" cy="10" r="2.2" fill="#cc142b" stroke="#fff"/><circle cx="39" cy="20" r="2.2" fill="#cc142b" stroke="#fff"/><circle cx="51" cy="18" r="2.2" fill="#cc142b" stroke="#fff"/><circle cx="45" cy="30" r="2.2" fill="#cc142b" stroke="#fff"/>`
-  };
-  return `<svg viewBox="0 0 60 40" style="height:1em;width:1.5em;vertical-align:-0.15em;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);display:inline-block">${S[id]||''}</svg>`;
+const FLAG_DATA = {
+  hk: "data:image/svg+xml;base64,...",
+  cn: "data:image/svg+xml;base64,...",
+  jp: "data:image/svg+xml;base64,...",
+  kr: "data:image/svg+xml;base64,...",
+  th: "data:image/svg+xml;base64,...",
+  sg: "data:image/svg+xml;base64,...",
+  my: "data:image/svg+xml;base64,...",
+  vn: "data:image/svg+xml;base64,...",
+  ph: "data:image/svg+xml;base64,...",
+  in: "data:image/svg+xml;base64,...",
+  ae: "data:image/svg+xml;base64,...",
+  tr: "data:image/svg+xml;base64,...",
+  uk: "data:image/svg+xml;base64,...",
+  fr: "data:image/svg+xml;base64,...",
+  de: "data:image/svg+xml;base64,...",
+  it: "data:image/svg+xml;base64,...",
+  es: "data:image/svg+xml;base64,...",
+  ch: "data:image/svg+xml;base64,...",
+  nl: "data:image/svg+xml;base64,...",
+  ru: "data:image/svg+xml;base64,...",
+  gr: "data:image/svg+xml;base64,...",
+  us: "data:image/svg+xml;base64,...",
+  ca: "data:image/svg+xml;base64,...",
+  mx: "data:image/svg+xml;base64,...",
+  br: "data:image/svg+xml;base64,...",
+  ar: "data:image/svg+xml;base64,...",
+  pe: "data:image/svg+xml;base64,...",
+  eg: "data:image/svg+xml;base64,...",
+  za: "data:image/svg+xml;base64,...",
+  ke: "data:image/svg+xml;base64,...",
+  ma: "data:image/svg+xml;base64,...",
+  au: "data:image/svg+xml;base64,...",
+  nz: "data:image/svg+xml;base64,..."
 };
+
+const flagImg = (id) => {
+  const src = FLAG_DATA[id];
+  if (!src) return C.find(x => x.id === id)?.fl || '🏳️';
+  return `<img src="${src}" alt="${id.toUpperCase()}" style="height:1em;width:1.5em;object-fit:contain;vertical-align:-0.15em;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);display:inline-block;background:transparent">`;
+};
+
 
 
 const HOMES={hk:[82,40],au:[85,68],uk:[47,20],us:[20,33],sg:[76,49]};
