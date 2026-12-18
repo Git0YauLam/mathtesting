@@ -230,7 +230,11 @@
       class="glass rounded-xl w-10 h-10 flex items-center justify-center text-base hover:border-sky-400 transition active:scale-95">
       🔊
     </button>
-    <button id="btn-settings" onclick="openSettings()" title="Explorer Settings"
+    <button id="btn-redeem" onclick="openRedeem()" title="Redeem Country Characteristics"
+      class="glass glass-gold rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-amber-200 hover:text-white transition active:scale-95">
+      <span>🏅</span><span class="hidden sm:inline">Redeem</span><span id="hud-redeemed-count" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px]">0</span>
+    </button>
+    <button id="btn-settings" onclick="openSettings()" title="Explorer & Parent Settings"
       class="glass rounded-xl px-3 h-10 flex items-center gap-1.5 text-xs font-bold text-sky-100 hover:text-white hover:border-amber-300/70 transition active:scale-95">
       <span>⚙️</span><span class="hidden sm:inline">Settings</span>
     </button>
@@ -278,7 +282,10 @@
         <span id="m-flag" class="text-2xl"></span>
         <div>
           <div id="m-hub" class="font-black text-lg leading-tight text-white"></div>
-          <div id="m-meta" class="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"></div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="m-meta" class="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"></div>
+            <span id="m-topic-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-200 border border-amber-400/30"></span>
+          </div>
         </div>
       </div>
     </div>
@@ -308,48 +315,130 @@
   </div>
 </div>
 
-<!-- Explorer Settings Modal -->
+<!-- Explorer & Parent Settings Modal -->
 <div id="settings-modal" class="hidden glass glass-gold rounded-3xl p-5 sm:p-6">
-  <div class="flex items-start justify-between gap-3 mb-4">
+  <div class="flex items-start justify-between gap-3 mb-3">
     <div>
-      <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Expedition Settings</div>
-      <h2 class="text-xl font-black text-white">Choose Your Explorer</h2>
-      <p id="settings-subtitle" class="text-xs text-slate-300 mt-0.5">Select your character gender for HUD badges, avatars, and field notes.</p>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Command &amp; Parent Controls</div>
+      <h2 class="text-xl font-black text-white">Expedition Settings</h2>
+      <p id="settings-subtitle" class="text-xs text-slate-300 mt-0.5">Explorer identity, math grade/topic filters, and parent/session controls.</p>
     </div>
     <button onclick="closeSettings()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-    <button type="button" id="card-boy" onclick="selectCharacter('boy')" class="char-card rounded-2xl p-4 text-left flex items-center gap-3.5">
-      <div id="preview-boy" class="w-16 h-16 shrink-0"></div>
-      <div class="min-w-0">
-        <div class="font-black text-base text-white flex items-center gap-1.5">
-          <span>Hei Hei</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/35">BOY</span>
-        </div>
-        <div class="text-xs text-amber-300 font-semibold mt-0.5">Cap &amp; Goggles Scout</div>
-        <div class="text-[11px] text-slate-300 mt-1">Steady route strategist</div>
-      </div>
-    </button>
+  <!-- Tabs -->
+  <div class="flex items-center gap-1.5 bg-slate-950/60 p-1 rounded-2xl border border-sky-400/20 mb-4 text-xs font-bold">
+    <button type="button" id="tab-explorer" onclick="switchSettingsTab('explorer')" class="flex-1 py-2 rounded-xl bg-sky-500/25 text-white border border-sky-400/40 transition">Explorer</button>
+    <button type="button" id="tab-curriculum" onclick="switchSettingsTab('curriculum')" class="flex-1 py-2 rounded-xl text-sky-200/80 hover:text-white transition">Grade &amp; Topics</button>
+    <button type="button" id="tab-parent" onclick="switchSettingsTab('parent')" class="flex-1 py-2 rounded-xl text-sky-200/80 hover:text-white transition">Parent Controls</button>
+  </div>
 
-    <button type="button" id="card-girl" onclick="selectCharacter('girl')" class="char-card rounded-2xl p-4 text-left flex items-center gap-3.5">
-      <div id="preview-girl" class="w-16 h-16 shrink-0"></div>
-      <div class="min-w-0">
-        <div class="font-black text-base text-white flex items-center gap-1.5">
-          <span>Ching Ching</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/25 text-pink-200 border border-pink-400/35">GIRL</span>
+  <!-- Tab 1: Explorer -->
+  <div id="panel-explorer">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+      <button type="button" id="card-boy" onclick="selectCharacter('boy')" class="char-card rounded-2xl p-4 text-left flex items-center gap-3.5">
+        <div id="preview-boy" class="w-16 h-16 shrink-0"></div>
+        <div class="min-w-0">
+          <div class="font-black text-base text-white flex items-center gap-1.5">
+            <span>Hei Hei</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/35">BOY</span>
+          </div>
+          <div class="text-xs text-amber-300 font-semibold mt-0.5">Cap &amp; Goggles Scout</div>
+          <div class="text-[11px] text-slate-300 mt-1">Steady route strategist</div>
         </div>
-        <div class="text-xs text-amber-300 font-semibold mt-0.5">Visor &amp; Goggles Ranger</div>
-        <div class="text-[11px] text-slate-300 mt-1">Sharp telemetry navigator</div>
+      </button>
+
+      <button type="button" id="card-girl" onclick="selectCharacter('girl')" class="char-card rounded-2xl p-4 text-left flex items-center gap-3.5">
+        <div id="preview-girl" class="w-16 h-16 shrink-0"></div>
+        <div class="min-w-0">
+          <div class="font-black text-base text-white flex items-center gap-1.5">
+            <span>Ching Ching</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/25 text-pink-200 border border-pink-400/35">GIRL</span>
+          </div>
+          <div class="text-xs text-amber-300 font-semibold mt-0.5">Visor &amp; Goggles Ranger</div>
+          <div class="text-[11px] text-slate-300 mt-1">Sharp telemetry navigator</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab 2: Grade & Topics -->
+  <div id="panel-curriculum" class="hidden space-y-4 mb-4">
+    <div>
+      <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">Difficulty / Grade Band</label>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="grade-y5" onclick="setGradeBand('y5')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 5<br><span class="text-[10px] text-sky-300 font-normal">Core &amp; Scale</span></button>
+        <button type="button" id="grade-y6" onclick="setGradeBand('y6')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 6<br><span class="text-[10px] text-sky-300 font-normal">Ratios &amp; Rates</span></button>
+        <button type="button" id="grade-all" onclick="setGradeBand('all')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">All Hubs<br><span class="text-[10px] text-sky-300 font-normal">Full World</span></button>
       </div>
-    </button>
+    </div>
+    <div>
+      <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">Maths Topic Filter</label>
+      <div id="topic-chips" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Parent Controls -->
+  <div id="panel-parent" class="hidden space-y-3 mb-4">
+    <div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-white">Show Hints &amp; Explanations</div>
+        <div class="text-[11px] text-slate-300">Display explorer reasoning after each answer</div>
+      </div>
+      <input id="opt-hints" type="checkbox" onchange="updateParentPrefs()" class="w-4 h-4 accent-amber-400">
+    </div>
+    <div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-white">Sound Effects</div>
+        <div class="text-[11px] text-slate-300">Synthesized launch &amp; chime feedback</div>
+      </div>
+      <input id="opt-sound" type="checkbox" onchange="updateParentPrefs()" class="w-4 h-4 accent-amber-400">
+    </div>
+    <div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-white">Daily Session Target</div>
+        <div class="text-[11px] text-slate-300">Hubs to secure in a study run</div>
+      </div>
+      <select id="opt-goal" onchange="updateParentPrefs()" class="bg-slate-950 border border-sky-400/30 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+        <option value="4">4 Hubs</option>
+        <option value="6">6 Hubs</option>
+        <option value="8">8 Hubs</option>
+        <option value="12">All 12 Hubs</option>
+      </select>
+    </div>
+    <div class="flex items-center justify-between gap-2 pt-1">
+      <button type="button" onclick="resetProgressOnly()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950/70 text-rose-200 border border-rose-400/30 hover:bg-rose-900/70 transition">
+        Reset Progress (Keep Explorer)
+      </button>
+      <span id="parent-stats" class="text-[11px] text-amber-300 font-semibold"></span>
+    </div>
   </div>
 
   <div class="flex items-center justify-between gap-3 pt-3 border-t border-sky-400/20">
     <span class="text-[11px] text-sky-200/80">Saved automatically to this browser</span>
     <button onclick="closeSettings()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl hover:brightness-110 active:scale-95 transition">
-      Confirm Explorer
+      Done
     </button>
+  </div>
+</div>
+
+<!-- Country Characteristics Redeem Modal -->
+<div id="redeem-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Cultural Vault</div>
+        <h2 class="text-xl font-black text-white">Redeem Country Characteristics</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Spend expedition points earned from maths missions to unlock &amp; redeem country characteristics.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 font-black text-xs">
+          <span id="redeem-points">0</span> PTS
+        </div>
+        <button onclick="closeRedeem()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+    </div>
+    <div id="redeem-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
   </div>
 </div>
 
@@ -657,8 +746,60 @@ const HUBS = [
 // =========================================================
 // 4. GAME STATE
 // =========================================================
+const COUNTRY_TRAITS = {
+  sydney: { cost: 150, title: 'Harbour Bridge & Reef Crest', badge: '🌉', desc: 'Iconic steel arch span & Great Barrier Reef telemetry.' },
+  tokyo: { cost: 150, title: 'Shinkansen & Neon Grid', badge: '🚄', desc: 'High-speed rail corridor & Mount Fuji horizon.' },
+  singapore: { cost: 150, title: 'Supertree Marina Crest', badge: '🌿', desc: 'Vertical garden canopies & strait shipping lane.' },
+  cairo: { cost: 200, title: 'Giza Limestone Geometry', badge: '🔺', desc: 'Ancient solar alignments & Nile delta survey.' },
+  rome: { cost: 200, title: 'Colosseum Arch Seal', badge: '🏛️', desc: 'Roman aqueduct engineering & amphitheatre ratio.' },
+  paris: { cost: 200, title: 'Iron Lattice Spire', badge: '🗼', desc: 'Seine river triangulation & metric tower scale.' },
+  london: { cost: 200, title: 'Prime Meridian Compass', badge: '🕰️', desc: 'Greenwich 0° longitude & Thames tidal gauge.' },
+  reykjavik: { cost: 250, title: 'Basalt & Aurora Crest', badge: '🌌', desc: 'Geothermal rift zone & sub-arctic sky beacon.' },
+  newyork: { cost: 200, title: 'Liberty Harbour Beacon', badge: '🗽', desc: 'Hudson estuary grid & Atlantic cable hub.' },
+  lima: { cost: 250, title: 'Andes Terrace Emblem', badge: '⛰️', desc: 'High-altitude stone terraces & Pacific current.' },
+  rio: { cost: 200, title: 'Guanabara Bay Emblem', badge: '🌴', desc: 'Granite peaks & Southern Hemisphere tropic.' },
+  capetown: { cost: 250, title: 'Table Mountain Cape', badge: '🌊', desc: 'Flat-topped sandstone massif & two-ocean swell.' }
+};
+
+const PREFS_KEY = 'atlas_math_prefs_v1';
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    return {
+      gradeBand: ['y5', 'y6', 'all'].includes(p.gradeBand) ? p.gradeBand : 'all',
+      topic: p.topic || 'ALL',
+      hints: p.hints !== false,
+      sound: p.sound !== false,
+      goal: [4, 6, 8, 12].includes(p.goal) ? p.goal : 12,
+      redeemed: Array.isArray(p.redeemed) ? p.redeemed : []
+    };
+  } catch (_) {
+    return { gradeBand: 'all', topic: 'ALL', hints: true, sound: true, goal: 12, redeemed: [] };
+  }
+}
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      gradeBand: state.gradeBand,
+      topic: state.topic,
+      hints: state.hints,
+      sound: soundEnabled,
+      goal: state.goal,
+      redeemed: state.redeemed
+    }));
+  } catch (_) {}
+}
+
+const _prefs = loadPrefs();
+soundEnabled = _prefs.sound;
+
 let state = {
   character: loadSavedCharacter(),
+  gradeBand: _prefs.gradeBand,
+  topic: _prefs.topic,
+  hints: _prefs.hints,
+  goal: _prefs.goal,
+  redeemed: _prefs.redeemed,
   score: 0,
   streak: 0,
   bestStreak: 0,
@@ -691,7 +832,10 @@ function updateHUD() {
 
   document.getElementById('hud-score').textContent = state.score;
   document.getElementById('hud-streak').textContent = `${state.streak}🔥`;
-  document.getElementById('hud-progress').textContent = `${state.conquered.length}/${HUBS.length}`;
+  const filteredHubs = getFilteredHubs();
+  const doneInFilter = filteredHubs.filter(h => state.conquered.includes(h.id)).length;
+  document.getElementById('hud-progress').textContent = `${doneInFilter}/${filteredHubs.length}`;
+  document.getElementById('hud-redeemed-count').textContent = state.redeemed.length;
 
   const activeHub = HUBS.find(h => h.id === state.activeHubId) || HUBS[0];
   document.getElementById('launch-label').textContent = `Deploy to ${activeHub.name}`;
@@ -729,7 +873,7 @@ function submitAnswer(hub, idx, clickedBtn) {
       fb.className = 'rounded-2xl p-3.5 text-sm border mb-4 bg-emerald-950/60 border-emerald-400/45 text-emerald-100';
       fbIcon.textContent = '✅';
       fbTitle.textContent = `Hub Secured! +${pts} PTS`;
-      fbBody.textContent = `${charName}: "${hub.tip}"`;
+      fbBody.textContent = state.hints ? `${charName}: "${hub.tip}"` : `${charName}: Hint hidden by Parent Controls.`;
       document.getElementById('atlas-avatar').innerHTML = renderAtlasSVG('happy');
 
       updateConqueredCountries();
@@ -745,7 +889,7 @@ function submitAnswer(hub, idx, clickedBtn) {
       fb.className = 'rounded-2xl p-3.5 text-sm border mb-4 bg-rose-950/60 border-rose-400/45 text-rose-100';
       fbIcon.textContent = '🧭';
       fbTitle.textContent = 'Off Course — Try Another Check!';
-      fbBody.textContent = `${charName}: "${hub.tip}"`;
+      fbBody.textContent = state.hints ? `${charName}: "${hub.tip}"` : `${charName}: Hint hidden by Parent Controls.`;
       document.getElementById('atlas-avatar').innerHTML = renderAtlasSVG('sad');
       updateHUD();
     }
@@ -760,8 +904,9 @@ function openSettings(isFirstLaunch = false) {
   document.getElementById('preview-girl').innerHTML = renderExplorerSVG('girl', 'normal', 2);
   document.getElementById('settings-subtitle').textContent = isFirstLaunch
     ? 'Welcome to Tactical Atlas! Pick your explorer before launching your first mission.'
-    : 'Select your character gender for HUD badges, avatars, and field notes.';
+    : 'Explorer identity, math grade/topic filters, and parent/session controls.';
   syncCharacterCards();
+  switchSettingsTab('explorer');
   document.getElementById('settings-modal').classList.remove('hidden');
 }
 
@@ -949,7 +1094,7 @@ function updateConqueredCountries() {
 function renderHubs() {
   hubsLayer.selectAll('*').remove();
 
-  HUBS.forEach(hub => {
+  getFilteredHubs().forEach(hub => {
     const pt = projection(hub.coords);
     if (!pt) return;
     const isConq = state.conquered.includes(hub.id);
@@ -1123,6 +1268,7 @@ function openMissionModal(hub) {
   document.getElementById('m-hub').textContent = `${hub.name}, ${hub.country}`;
   document.getElementById('m-meta').textContent = `${hub.region} • Difficulty ${'★'.repeat(hub.diff)}`;
   document.getElementById('m-badge').textContent = `🛰️ ${hub.missionType}`;
+  document.getElementById('m-topic-pill').textContent = `Topic: ${hub.missionType}`;
   document.getElementById('m-question').textContent = hub.question;
 
   const fb = document.getElementById('m-feedback');
@@ -1238,8 +1384,152 @@ function restartCampaign() {
   resetCamera();
 }
 
+
+function getFilteredHubs() {
+  return HUBS.filter(h => {
+    const gradeOk =
+      state.gradeBand === 'all' ||
+      (state.gradeBand === 'y5' && h.diff <= 2) ||
+      (state.gradeBand === 'y6' && h.diff >= 2);
+    const topicOk = state.topic === 'ALL' || h.missionType === state.topic;
+    return gradeOk && topicOk;
+  });
+}
+
+function switchSettingsTab(tab) {
+  ['explorer', 'curriculum', 'parent'].forEach(t => {
+    document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+    const btn = document.getElementById(`tab-${t}`);
+    const active = t === tab;
+    btn.className = active
+      ? 'flex-1 py-2 rounded-xl bg-sky-500/25 text-white border border-sky-400/40 transition'
+      : 'flex-1 py-2 rounded-xl text-sky-200/80 hover:text-white transition';
+  });
+  if (tab === 'curriculum') renderCurriculumControls();
+  if (tab === 'parent') syncParentControls();
+}
+
+function renderCurriculumControls() {
+  ['y5', 'y6', 'all'].forEach(g => {
+    document.getElementById(`grade-${g}`).classList.toggle('selected', state.gradeBand === g);
+  });
+  const topics = ['ALL', ...Array.from(new Set(HUBS.map(h => h.missionType)))];
+  const wrap = document.getElementById('topic-chips');
+  wrap.innerHTML = topics.map(t => {
+    const active = state.topic === t;
+    return `<button type="button" onclick="setTopicFilter('${t.replace(/'/g, "\'")}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+      active ? 'bg-amber-400/25 text-amber-200 border-amber-400' : 'bg-slate-900/70 text-sky-200 border-sky-400/25 hover:border-sky-300'
+    }">${t === 'ALL' ? 'All Topics' : t}</button>`;
+  }).join('');
+}
+
+function setGradeBand(band) {
+  playTone('click');
+  state.gradeBand = band;
+  savePrefs();
+  renderCurriculumControls();
+  const list = getFilteredHubs();
+  if (list.length && !list.some(h => h.id === state.activeHubId)) {
+    state.activeHubId = list[0].id;
+  }
+  renderHubs();
+  updateHUD();
+}
+
+function setTopicFilter(topic) {
+  playTone('click');
+  state.topic = topic;
+  savePrefs();
+  renderCurriculumControls();
+  const list = getFilteredHubs();
+  if (list.length && !list.some(h => h.id === state.activeHubId)) {
+    state.activeHubId = list[0].id;
+  }
+  renderHubs();
+  updateHUD();
+}
+
+function syncParentControls() {
+  document.getElementById('opt-hints').checked = state.hints;
+  document.getElementById('opt-sound').checked = soundEnabled;
+  document.getElementById('opt-goal').value = String(state.goal);
+  document.getElementById('parent-stats').textContent = `Conquered ${state.conquered.length}/12 • Redeemed ${state.redeemed.length}/12`;
+}
+
+function updateParentPrefs() {
+  state.hints = document.getElementById('opt-hints').checked;
+  soundEnabled = document.getElementById('opt-sound').checked;
+  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+  state.goal = Number(document.getElementById('opt-goal').value) || 12;
+  savePrefs();
+  syncParentControls();
+}
+
+function resetProgressOnly() {
+  playTone('click');
+  state.score = 0; state.streak = 0; state.bestStreak = 0; state.xp = 0;
+  state.conquered = []; state.redeemed = []; state.prevHubId = null;
+  state.activeHubId = (getFilteredHubs()[0] || HUBS[0]).id;
+  savePrefs();
+  flightLayer.selectAll('*').remove();
+  supplyLayer.selectAll('*').remove();
+  updateConqueredCountries();
+  renderHubs();
+  updateHUD();
+  syncParentControls();
+}
+
+function openRedeem() {
+  playTone('click');
+  renderRedeemGrid();
+  document.getElementById('redeem-modal').classList.remove('hidden');
+}
+function closeRedeem() {
+  playTone('click');
+  document.getElementById('redeem-modal').classList.add('hidden');
+}
+function renderRedeemGrid() {
+  document.getElementById('redeem-points').textContent = state.score;
+  const grid = document.getElementById('redeem-grid');
+  grid.innerHTML = HUBS.map(h => {
+    const trait = COUNTRY_TRAITS[h.id];
+    const owned = state.redeemed.includes(h.id);
+    const canAfford = state.score >= trait.cost;
+    return `<div class="rounded-2xl p-3.5 border ${owned ? 'bg-emerald-950/45 border-amber-400/60' : 'bg-slate-900/70 border-sky-400/20'} flex flex-col justify-between gap-2.5">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-black text-sm text-white">${h.flag} ${h.country} <span class="text-xs text-sky-300 font-semibold">(${h.name})</span></div>
+          <span class="text-lg">${trait.badge}</span>
+        </div>
+        <div class="text-xs font-bold text-amber-300 mt-1">${trait.title}</div>
+        <div class="text-[11px] text-slate-300 mt-0.5">${trait.desc}</div>
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-[11px] font-bold text-sky-200">${owned ? '✓ Redeemed' : `${trait.cost} PTS`}</span>
+        <button type="button" ${owned || !canAfford ? 'disabled' : ''} onclick="redeemTrait('${h.id}')"
+          class="px-3 py-1.5 rounded-xl text-xs font-black transition ${
+            owned ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
+            : canAfford ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110'
+            : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+          }">${owned ? 'Equipped' : 'Redeem'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function redeemTrait(hubId) {
+  const trait = COUNTRY_TRAITS[hubId];
+  if (!trait || state.redeemed.includes(hubId) || state.score < trait.cost) return;
+  playTone('correct');
+  state.score -= trait.cost;
+  state.redeemed.push(hubId);
+  savePrefs();
+  updateHUD();
+  renderRedeemGrid();
+}
+
 // Boot
 window.addEventListener('load', () => {
+  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
   initWorldMap();
   if (!hasSavedCharacter()) {
     openSettings(true);
