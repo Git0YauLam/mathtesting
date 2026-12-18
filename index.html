@@ -1,796 +1,1085 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expedition HUD — Tactical Skin + Classic Mechanics</title>
-  <style>
-    :root {
-      --bg-canvas: #060b14;
-      --bg-panel: #0c1524;
-      --bg-card: #111d31;
-      --bg-card-hover: #172742;
-      --border: #243856;
-      --border-strong: #3b5882;
-      --text: #e6eef8;
-      --muted: #8ea4c4;
-      --accent: #f5b942;
-      --accent-soft: rgba(245, 185, 66, 0.16);
-      --ok: #38d399;
-      --line: rgba(125, 211, 252, 0.35);
-      --radius: 6px;
-    }
-
-    /* Classic Cartoon override (keeps layout & mechanics, swaps visual skin) */
-    body[data-visual-mode="cartoon"] {
-      --bg-canvas: #dff2ff;
-      --bg-panel: #fff9ec;
-      --bg-card: #ffffff;
-      --bg-card-hover: #fff2cf;
-      --border: #233044;
-      --border-strong: #ff7b29;
-      --text: #1b2432;
-      --muted: #4e5f78;
-      --accent: #ff7b29;
-      --accent-soft: rgba(255, 123, 41, 0.18);
-      --ok: #16a34a;
-      --line: rgba(255, 123, 41, 0.45);
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg-canvas);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .hud-layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      background: color-mix(in srgb, var(--bg-panel) 94%, transparent);
-      border-right: 1px solid var(--border);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .avatar-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-card);
-    }
-
-    .avatar-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--accent);
-      background: var(--accent-soft);
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .stat-list {
-      display: grid;
-      gap: 4px;
-      color: var(--muted);
-    }
-    .stat-list strong { color: var(--text); }
-
-    .legend {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: grid;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .dot.target { background: var(--accent); }
-    .dot.unlocked { background: #38bdf8; }
-    .dot.conquered { background: var(--ok); }
-    .dot.supply { background: var(--muted); }
-
-    .drawer-box {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-card);
-      padding: 10px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .drawer-title {
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .token-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .token-chip {
-      font-size: 11px;
-      padding: 3px 7px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-panel);
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .btn:hover { background: var(--bg-card-hover); }
-    .btn.primary {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .btn.active {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #0b111b;
-    }
-
-    .stage {
-      position: relative;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      background:
-        radial-gradient(circle at 60% 35%, rgba(56, 189, 248, 0.12), transparent 55%),
-        var(--bg-canvas);
-    }
-
-    .stage-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .map-shell {
-      position: relative;
-      flex: 1;
-      min-height: 360px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-panel);
-      padding: 18px;
-      overflow: hidden;
-    }
-
-    .supply-lines {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.45;
-    }
-
-    .hub-grid {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(130px, 1fr));
-      gap: 12px;
-    }
-
-    .hub-node {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
-      cursor: pointer;
-      display: grid;
-      gap: 4px;
-      text-align: left;
-    }
-    .hub-node.unlocked { border-color: #38bdf8; }
-    .hub-node.conquered { border-color: var(--ok); }
-    .hub-node.target {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-
-    .vault-bar {
-      margin-top: 14px;
-      position: relative;
-      z-index: 1;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-card);
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-    }
-
-    /* Expedition Settings Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 14, 0.72);
-      display: none;
-      place-items: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: grid; }
-
-    .modal {
-      width: min(700px, 100%);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: grid;
-      gap: 14px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-card);
-      margin-bottom: 8px;
-    }
-
-    .topic-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .segmented {
-      display: inline-flex;
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .segmented button {
-      border: 0;
-      border-right: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--text);
-      padding: 6px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .segmented button:last-child { border-right: 0; }
-    .segmented button.active {
-      background: var(--accent);
-      color: #0b111b;
-      font-weight: 700;
-    }
-
-    .hidden { display: none; }
-
-    @media (max-width: 820px) {
-      .hud-layout { grid-template-columns: 1fr; }
-      .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
-      .hub-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="環遊世界數學">
+<title>環遊世界數學 Math Around the World</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{touch-action:manipulation;font-family:inherit;cursor:pointer;color:inherit}
+body{margin:0;font-family:-apple-system,"PingFang HK","Heiti TC",sans-serif;background:linear-gradient(160deg,#0b3a6b,#1f6fb2 55%,#4fd1c5) fixed;min-height:100vh;color:#2d2357;padding:calc(env(safe-area-inset-top) + 6px) 14px 30px;transition:background .35s ease,color .35s ease}
+body.cyber{background:radial-gradient(circle at 20% 10%,rgba(0,245,212,.16),transparent 42%),radial-gradient(circle at 85% 20%,rgba(123,97,255,.22),transparent 45%),linear-gradient(160deg,#050814,#0b132b 58%,#111d3a) fixed;color:#e6f1ff}
+body.cyber .chip{background:rgba(12,24,52,.88);color:#8be9fd;border:1px solid rgba(0,245,212,.35);box-shadow:0 0 12px rgba(0,245,212,.12)}
+body.cyber .pill{background:rgba(18,34,70,.85);border:1px solid rgba(0,245,212,.35);color:#e6f1ff}
+body.cyber .pill.gold{background:linear-gradient(135deg,#00f5d4,#00bbf9);color:#050814;border:none;box-shadow:0 0 16px rgba(0,245,212,.45)}
+body.cyber .card,body.cyber .qcard,body.cyber .item{background:rgba(11,21,46,.92);color:#e6f1ff;border:1px solid rgba(0,245,212,.25);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(123,97,255,.15)}
+body.cyber .card.mix{background:linear-gradient(135deg,#00bbf9,#7b61ff);color:#fff;border:none}
+body.cyber .card.lockd{background:rgba(8,14,30,.72);border-color:rgba(148,163,184,.2)}
+body.cyber .bubble{background:rgba(13,26,56,.95);color:#e6f1ff;border:1px solid rgba(0,245,212,.3)}
+body.cyber .qen,body.cyber .note{color:#94a3b8}
+body.cyber .ch{background:rgba(15,30,64,.95);color:#e6f1ff;border:1px solid rgba(0,245,212,.3);box-shadow:0 5px 0 rgba(0,245,212,.22)}
+body.cyber .ch.ok{background:#00f5d4;color:#050814;box-shadow:0 5px 0 #009e88}
+body.cyber .ch.no{background:#ff2a6d;color:#fff;box-shadow:0 5px 0 #9e0f3d}
+body.cyber .opt{background:rgba(18,34,70,.9);color:#cbd5e1;border:1px solid rgba(148,163,184,.25)}
+body.cyber .opt.on{background:linear-gradient(135deg,#00f5d4,#00bbf9);color:#050814;border:none}
+body.cyber .rep{border-bottom-color:rgba(148,163,184,.18)}
+body.cyber .stk{background:rgba(16,32,68,.9);border:1px solid rgba(0,245,212,.22)}
+body.cyber .mapwrap{background:#060c1f;border:1px solid rgba(0,245,212,.45);box-shadow:0 0 32px rgba(0,245,212,.18),0 12px 30px rgba(0,0,0,.6)}
+body.cyber .mapzoom button{background:rgba(10,22,48,.92);color:#00f5d4;border:1px solid rgba(0,245,212,.45);box-shadow:0 0 12px rgba(0,245,212,.2)}
+body.cyber .pin .ic{background:#09142c;border-color:#00f5d4;box-shadow:0 0 14px rgba(0,245,212,.45)}
+body.cyber .pin.home .ic{border-color:#ff2a6d;background:#25091b;box-shadow:0 0 16px rgba(255,42,109,.55)}
+body.cyber .pin.sp .ic,body.cyber .pin.boss .ic{border-color:#f59e0b;background:#241907;box-shadow:0 0 16px rgba(245,158,11,.5)}
+body.cyber .pin .lb{background:rgba(7,15,34,.92);color:#e6f1ff;border:1px solid rgba(0,245,212,.3)}
+.screen{display:none;max-width:1000px;margin:0 auto}.screen.on{display:block}
+header{display:flex;align-items:center;gap:8px;color:#fff;padding:4px 0 8px}
+header h1{font-size:24px;margin:0;flex:1;line-height:1.15}
+.en2{display:block;font-size:.65em;opacity:.85;font-weight:600}
+.pill{background:rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;font-size:20px;font-weight:800;color:#fff;border:none;white-space:nowrap}
+.pill.gold{background:#ffd23f;color:#2d2357}
+.mascot{width:60px;height:60px;flex-shrink:0}
+.mascot.happy{animation:bounce .6s}.mascot.sad{animation:wobble .6s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.mapwrap{position:relative;width:100%;max-width:calc((100vh - 150px)*2);min-width:300px;margin:0 auto;aspect-ratio:2/1;border-radius:26px;overflow:hidden;box-shadow:0 12px 28px rgba(10,37,64,.28);background:#0c4a6e;touch-action:none}
+.mapinner{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.map-hud{position:absolute;left:12px;top:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.map-hud span{background:rgba(6,15,34,.76);color:#e2f8ff;border:1px solid rgba(125,211,252,.35);backdrop-filter:blur(6px);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.04em}
+body.cyber .map-hud span{color:#00f5d4;border-color:rgba(0,245,212,.45)}
+.mapzoom{position:absolute;right:12px;bottom:12px;z-index:10;display:flex;gap:6px}
+.mapzoom button{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.95);font-size:20px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.22);color:#2d2357}
+.mapzoom button:active{transform:translateY(2px)}
+.blank-box{max-width:380px;margin:0 auto}
+.blank-disp{background:#fff;border:4px solid #1f6fb2;border-radius:20px;padding:10px 14px;font-size:32px;font-weight:900;text-align:center;min-height:62px;color:#2d2357;box-shadow:0 5px 0 #a9cdf0;cursor:pointer;transition:.12s}
+.blank-disp.active{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.55),0 5px 0 #d48a00;background:#fffdf2}
+.blank-disp.empty{color:#9bb3cc}
+.blank-disp.ok,.fbox-wrap.ok .blank-disp{background:#6ee7a0;border-color:#2fb36b;box-shadow:0 5px 0 #2fb36b;color:#113b24}
+.blank-disp.no,.fbox-wrap.no .blank-disp{background:#ff8a8a;border-color:#d94c4c;box-shadow:0 5px 0 #d94c4c;animation:shake .4s}
+.fbox-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
+.fbox-whole{width:76px;height:86px;line-height:60px;font-size:36px}
+.fbox-stack{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
+.fbox-stack .blank-disp{width:100%;min-height:48px;padding:4px 8px;font-size:26px;border-radius:14px}
+.fbox-bar{width:100%;height:5px;background:#fff;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kbtn{padding:13px 4px;font-size:24px;font-weight:900;border-radius:16px;border:none;background:#fff;box-shadow:0 5px 0 #a9cdf0}
+.kbtn:active{transform:translateY(3px)}
+.kbtn.okbtn{background:#ffd23f;box-shadow:0 5px 0 #d48a00;grid-column:span 3;font-size:22px}
+.kbtn.del{background:#ffe3e3;box-shadow:0 5px 0 #e0a8a8}
+.mapwrap svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;z-index:2}
+.pin .ic{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.32);border:3px solid #38bdf8;transition:transform .15s ease}
+.pin.home .ic{border-color:#ff4d6d;background:#fff0f3}
+.pin.sp .ic,.pin.boss .ic{border-color:#fbbf24;background:#fffbeb}
+.pin:hover .ic{transform:scale(1.08)}
+.pin:active .ic{transform:scale(.92)}
+.pin .lb{margin-top:3px;background:rgba(255,255,255,.94);border-radius:10px;padding:2px 8px;font-size:11.5px;font-weight:800;white-space:nowrap;line-height:1.2;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.bd{position:absolute;top:-8px;right:-18px;background:#e74c3c;color:#fff;border-radius:999px;font-size:12px;font-weight:900;padding:2px 7px}
+.bd.g{background:#2fb36b;top:auto;bottom:22px;right:-22px}
+.me{position:absolute;width:48px;height:48px;transform:translate(18%,-100%);transition:left .8s ease-in-out,top .8s ease-in-out;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.me .mascot{width:100%;height:100%}
+.me.walk .mascot{animation:hop .3s infinite}
+@keyframes hop{50%{transform:translateY(-7px)}}
+@media (max-width:700px){.pin .ic{width:38px;height:38px;font-size:20px}.pin .lb{font-size:9px}.me{width:32px;height:32px}.map-hud{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{position:relative;background:#fff;border-radius:22px;padding:16px 10px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18);border:none}
+.card .bd{top:6px;right:6px}
+.card:active,.ch:active,.next:active,.buy:active{transform:translateY(4px)}
+.card .ic{font-size:46px}.card .zh{font-size:19px;font-weight:900;margin-top:6px}
+.card .st{color:#d48a00;font-size:16px;font-weight:900;margin-top:4px}
+.card.mix{background:#ffd23f}
+.card.lockd .ic{filter:grayscale(1);opacity:.45}.card.lockd{background:#eef3f8}
+.info{color:#fff;font-size:19px;font-weight:800;margin:12px 0;line-height:1.5}
+.item{background:#fff;border-radius:22px;padding:14px 10px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.item .e{font-size:58px}.item .zh{font-weight:900;font-size:17px;margin:4px 0}
+.rar{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:#4fb3ff;color:#fff;margin-bottom:6px}
+.buy{display:block;width:100%;padding:12px;border:none;border-radius:14px;background:#ffd23f;font-size:20px;font-weight:900}
+.buy.own{background:#c9f2d8}
+.top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.x{width:50px;height:50px;border-radius:50%;border:none;font-size:22px;background:rgba(255,255,255,.22);color:#fff;flex-shrink:0}
+.bar{flex:1;height:20px;background:rgba(255,255,255,.22);border-radius:10px;overflow:hidden}
+.bar div{height:100%;background:#ffd23f;width:0;transition:width .3s}
+.combo{color:#fff;font-weight:900;font-size:22px;min-width:50px;text-align:right}
+.talk{display:flex;align-items:center;gap:10px}
+.bubble{background:#fff;border-radius:18px;padding:10px 18px;font-size:18px;font-weight:800}
+.qcard{background:#fff;border-radius:28px;padding:20px;margin:12px 0;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.q{font-size:24px;font-weight:900;line-height:1.45}
+.qen{font-size:16px;color:#5a6f8a;margin:4px 0 10px;line-height:1.5}
+.big{font-size:44px;font-weight:900;letter-spacing:1px;margin:8px 0;color:#1f6fb2}
+body.cyber .big{color:#00f5d4}
+.flag{font-size:96px;line-height:1.15}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ch{padding:18px 8px;font-size:28px;font-weight:900;border-radius:22px;border:none;background:#fff;box-shadow:0 6px 0 #a9cdf0;min-height:84px}
+.ch.sm{font-size:19px}
+.ch.ok{background:#6ee7a0;box-shadow:0 6px 0 #2fb36b}
+.ch.no{background:#ff8a8a;box-shadow:0 6px 0 #d94c4c;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tip{color:#fff;font-size:20px;text-align:center;margin:16px 0;min-height:30px;font-weight:800;line-height:1.6}
+.next{display:block;margin:0 auto;padding:16px 36px;font-size:22px;font-weight:900;border:none;border-radius:999px;background:#ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.next.alt{background:#a9cdf0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}.row .next{margin:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.05}
+.fr b{display:block;padding:0 3px}.fr b:first-child{border-bottom:3px solid currentColor}
+.shape{width:220px;height:220px}
+.fig{width:330px;max-width:100%;height:auto}
+.bigstars{font-size:60px}.dim{filter:grayscale(1);opacity:.3}
+#result .mascot,#bagBobo .mascot{width:130px;height:130px}
+.earn{font-size:34px;font-weight:900;color:#d48a00;margin:8px 0}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:10px}
+.stk{background:#e8f3ff;border-radius:16px;padding:8px;text-align:center;font-size:40px}
+.stk small{display:block;font-size:11px;font-weight:700}
+.stk.lock{opacity:.35;background:#eee}
+.lvbar{height:16px;background:#eee;border-radius:8px;overflow:hidden;max-width:300px;margin:6px auto}.lvbar div{height:100%;background:#6ee7a0}
+.set{text-align:left}.set h3{margin:18px 0 8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{padding:12px 16px;border-radius:14px;border:none;background:#e8f3ff;font-size:18px;font-weight:800}
+.opt.on{background:#1f6fb2;color:#fff}
+.note{color:#5a6f8a;font-size:15px;margin:6px 0}
+.rep{display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:15px}
+.rep .en2{display:inline;font-size:12px}
+.rbar{height:12px;background:#eee;border-radius:6px;overflow:hidden}.rbar div{height:100%}
+#toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,220px);background:#2d2357;color:#fff;padding:14px 24px;border-radius:24px;font-size:20px;font-weight:800;transition:transform .3s;z-index:100;text-align:center;max-width:90vw}
+#toast.on{transform:translate(-50%,0)}
+.fly{position:fixed;font-size:30px;font-weight:900;color:#ffd23f;text-shadow:0 2px 0 #2d2357;z-index:90;pointer-events:none;animation:flyup 1s forwards}
+@keyframes flyup{to{transform:translateY(-90px);opacity:0}}
+.cf{position:fixed;top:-20px;width:12px;height:18px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{top:105vh;transform:rotate(720deg)}}
+</style>
 </head>
-<body data-visual-mode="tactical" data-avatar-mode="explorer">
-  <div class="hud-layout">
-    <aside class="sidebar">
-      <div class="avatar-card">
-        <div class="avatar-badge" id="hudAvatarBadge"></div>
-        <div>
-          <div id="hudExplorerName" style="font-weight:700;">Hei Hei Boy LV.1</div>
-          <div id="hudRoleLabel" style="font-size:11px;color:var(--muted);">Junior Navigator · Explorer Mode</div>
-        </div>
-      </div>
-
-      <div class="stat-list">
-        <div>Tokens: <strong id="hudTokens">0</strong></div>
-        <div>Streak: <strong id="hudStreak">0</strong> 🔥</div>
-        <div>Hubs: <strong id="hudHubs">0/12</strong></div>
-        <div>Expedition Points: <strong id="hudPoints">0 PTS</strong></div>
-      </div>
-
-      <div class="legend">
-        <div class="legend-item"><span class="dot target"></span> Active Target</div>
-        <div class="legend-item"><span class="dot unlocked"></span> Unlocked Hub</div>
-        <div class="legend-item"><span class="dot conquered"></span> Conquered</div>
-        <div class="legend-item"><span class="dot supply"></span> Supply Line</div>
-      </div>
-
-      <div class="drawer-box">
-        <div class="drawer-title">
-          <span>Passport & Tokens</span>
-          <span id="hudLangTag" style="font-size:11px;color:var(--muted);">護照收藏</span>
-        </div>
-        <div class="token-row" id="passportList">
-          <span class="token-chip">AU Stamp</span>
-        </div>
-        <button class="btn" id="openSettingsFromSidebar">Expedition Settings</button>
-      </div>
-
-      <div class="drawer-box">
-        <div class="drawer-title">
-          <span>Flag & Capital Test</span>
-          <span id="flagCode" style="font-size:11px;color:var(--accent);">AU</span>
-        </div>
-        <div id="flagPrompt" style="font-size:12px;color:var(--muted);">Capital of Australia? Canberra</div>
-        <button class="btn primary" id="btnNextFlag">Next Flag →</button>
-      </div>
-    </aside>
-
-    <main class="stage">
-      <div class="stage-top">
-        <div>
-          <h2 style="margin:0;font-size:18px;">Expedition Map</h2>
-          <div id="modeSummary" style="font-size:12px;color:var(--muted);"></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" id="btnQuickToggleVisual">Switch Visual Mode</button>
-          <button class="btn" id="btnQuickToggleAvatar">Switch Avatar Mode</button>
-          <button class="btn primary" id="btnOpenSettings">Expedition Settings</button>
-        </div>
-      </div>
-
-      <div class="map-shell">
-        <svg class="supply-lines" viewBox="0 0 1000 320" preserveAspectRatio="none">
-          <line x1="125" y1="80" x2="875" y2="80" stroke="currentColor" stroke-dasharray="6 6" />
-          <line x1="125" y1="160" x2="875" y2="160" stroke="currentColor" stroke-dasharray="6 6" />
-          <line x1="125" y1="240" x2="875" y2="240" stroke="currentColor" stroke-dasharray="6 6" />
-        </svg>
-
-        <div class="hub-grid" id="hubGrid"></div>
-
-        <div class="vault-bar">
-          <div>
-            <strong>Cultural Vault — Redeem Country Characteristics</strong>
-            <div style="color:var(--muted);">Spend expedition points earned from maths missions to unlock perks.</div>
-          </div>
-          <button class="btn" id="btnRedeemPerk">Redeem Perk (50 PTS)</button>
-        </div>
-      </div>
-    </main>
+<body>
+<div id="map" class="screen on"></div>
+<div id="place" class="screen"></div>
+<div id="game" class="screen">
+  <div class="top">
+    <button class="x" onclick="quit()">✕</button>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="combo" id="combo"></div>
+    <div class="pill gold" id="gTok"></div>
   </div>
+  <div class="talk"><div id="gMascot"></div><div class="bubble" id="say"></div></div>
+  <div class="qcard"><div class="q" id="qzh"></div><div class="qen" id="qen"></div><div id="vis"></div></div>
+  <div class="choices" id="choices"></div>
+  <div class="tip" id="tip"></div>
+  <button class="next" id="next" onclick="nextQ()" style="display:none"></button>
+</div>
+<div id="result" class="screen"></div>
+<div id="bag" class="screen"></div>
+<div id="settings" class="screen"></div>
+<div id="toast"></div>
 
-  <!-- Expedition Settings Modal -->
-  <div class="modal-backdrop open" id="settingsModal" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:11px;color:var(--muted);">Command & Parent Controls</div>
-          <h3 style="margin:2px 0;">Expedition Settings</h3>
-          <div style="font-size:12px;color:var(--muted);">
-            Explorer identity, visual/avatar mode, math grade/topic filters, and parent/session controls.
-          </div>
-        </div>
-        <button class="btn" id="btnCloseSettings">✕</button>
-      </div>
+<script>
+// ========== helpers ==========
+const $=s=>document.querySelector(s);
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const rd=x=>Math.round(x*1000)/1000;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a*b/gcd(a,b);
+const D=(d,arr)=>arr[d-1];
+const FR=(n,d)=>`<span class="fr"><b>${n}</b><b>${d}</b></span>`;
+const fmt=s=>String(s).replace(/(\d+) (\d+)\/(\d+)/g,(m,a,n,d)=>a+FR(n,d)).replace(/(\d+)\/(\d+)/g,(m,n,d)=>FR(n,d));
+const big=s=>`<div class="big">${fmt(s)}</div>`;
+const F=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return String(n);const W=Math.floor(n/d);return W>0?`${W} ${n%d}/${d}`:`${n}/${d}`};
+const w=(zh,en)=>S.lang==='zh'?zh:S.lang==='en'?en:zh+' '+en;
+const tx=(zh,en)=>S.lang==='zh'?zh:S.lang==='en'?en:`${zh}<span class="en2">${en}</span>`;
+const tipT=t=>Array.isArray(t)?(S.lang==='zh'?t[0]:S.lang==='en'?t[1]:t[0]+'<br>'+t[1]):t;
+function L(ans,list,min=0,step=1,max=1e9){
+  ans=rd(ans);const s=new Set([ans]);
+  for(const v of shuffle(list.map(rd)))if(s.size<4&&v>=min&&v<=max&&Number.isFinite(v))s.add(v);
+  let g=0;while(s.size<4&&g++<300){const v=rd(ans+R(1,6)*step*(Math.random()<.5?-1:1));if(v>=min&&v<=max)s.add(v)}
+  return shuffle([...s]);
+}
+function FC(n,dn,wr){
+  const vals=[n/dn],out=[F(n,dn)];
+  const add=(a,b)=>{if(out.length>=4||b<=0||a<=0)return;const v=a/b,s=F(a,b);if(vals.some(x=>Math.abs(x-v)<1e-9)||out.includes(s))return;vals.push(v);out.push(s)};
+  shuffle(wr).forEach(([a,b])=>add(a,b));
+  for(let k=1;out.length<4&&k<40;k++)add(n+k,dn);
+  return{c:shuffle(out),a:out[0]};
+}
+const BCOL=['#ff8fb1','#4fb3ff','#6ee7a0','#ffb02e','#b388ff','#ffd23f'];
 
-      <div class="tabs">
-        <button class="btn active" data-tab="explorer">Explorer & Modes</button>
-        <button class="btn" data-tab="grades">Grade & Topics</button>
-        <button class="btn" data-tab="parent">Parent Controls</button>
-      </div>
+// ========== character & mascot ==========
+const CHARACTERS={
+  boy:{gender:'boy',nameZh:'禧禧',nameEn:'Bertram',body:'#3b82f6',hair:'#1e293b',cheek:'#93c5fd',badge:'⚡'},
+  girl:{gender:'girl',nameZh:'晴晴',nameEn:'Bernice',body:'#ec4899',hair:'#4c1d95',cheek:'#fbcfe8',badge:'✨'}
+};
+const charInfo=()=>CHARACTERS[S.gender]||CHARACTERS.boy;
+const charName=()=>{const ch=charInfo();return S.lang==='en'?ch.nameEn:S.lang==='zh'?ch.nameZh:`${ch.nameZh} (${ch.nameEn})`};
 
-      <section id="tab-explorer">
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Visual Mode</div>
-            <div style="font-size:12px;color:var(--muted);">Keep old mechanics; swap Tactical Teen map vs. Classic Cartoon.</div>
-          </div>
-          <div class="segmented" data-setting="visualMode">
-            <button type="button" data-value="tactical" class="active">Tactical Teen</button>
-            <button type="button" data-value="cartoon">Cartoon</button>
-          </div>
-        </div>
+function mascot(mood='normal',h=''){
+  const ch=charInfo();
+  const mouth=mood==='happy'?'<path d="M38 62 Q50 78 62 62 Z" fill="#ff6b8b" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>'
+    :mood==='sad'?'<path d="M40 70 Q50 61 60 70" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    :'<path d="M40 64 Q50 71 60 64" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  const hair=ch.gender==='girl'
+    ?`<path d="M16 52 Q16 14 50 14 Q84 14 84 52 Q80 34 65 30 Q50 26 35 30 Q20 34 16 52 Z" fill="${ch.hair}"/>
+      <circle cx="20" cy="40" r="10" fill="${ch.hair}"/><circle cx="80" cy="40" r="10" fill="${ch.hair}"/>`
+    :`<path d="M18 44 Q24 16 50 15 Q76 16 82 44 Q68 30 50 32 Q32 30 18 44 Z" fill="${ch.hair}"/>`;
+  return `<svg viewBox="0 0 100 100" class="mascot ${mood}">
+    ${h?'':'<line x1="50" y1="18" x2="50" y2="7" stroke="#00f5d4" stroke-width="3"/><circle cx="50" cy="7" r="5" fill="#ffd23f"/>'}
+    <ellipse cx="50" cy="58" rx="35" ry="33" fill="${ch.body}" stroke="#0f172a" stroke-width="3"/>
+    <ellipse cx="50" cy="63" rx="25" ry="21" fill="#fff"/>
+    ${hair}
+    <circle cx="37" cy="50" r="8.5" fill="#fff"/><circle cx="63" cy="50" r="8.5" fill="#fff"/>
+    <circle cx="38" cy="51" r="4.5" fill="#0f172a"/><circle cx="64" cy="51" r="4.5" fill="#0f172a"/>
+    <circle cx="26" cy="62" r="5" fill="${ch.cheek}" opacity=".85"/><circle cx="74" cy="62" r="5" fill="${ch.cheek}" opacity=".85"/>
+    ${mouth}${h?`<text x="50" y="25" font-size="26" text-anchor="middle">${h}</text>`:''}</svg>`;
+}
+const HATS=['','🎀','🧢','🎓','🎩','👑'];
+const lv=()=>1+Math.floor(S.fed/5);
+const hat=()=>HATS[Math.min(lv()-1,HATS.length-1)];
 
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Avatar Mode</div>
-            <div style="font-size:12px;color:var(--muted);">Choose tactical Explorer rig or classic Cartoon mascot.</div>
-          </div>
-          <div class="segmented" data-setting="avatarMode">
-            <button type="button" data-value="explorer" class="active">Explorer</button>
-            <button type="button" data-value="cartoon">Cartoon</button>
-          </div>
-        </div>
+// ========== countries ==========
+const C=`hk|🇭🇰|香港|Hong Kong|||as|0|你好|🚋|叮叮電車|Tram|🧇|雞蛋仔|Egg waffle
+cn|🇨🇳|中國|China|北京|Beijing|as|10|你好 Nǐ hǎo|🐼|熊貓|Panda|🥟|餃子|Dumplings
+jp|🇯🇵|日本|Japan|東京|Tokyo|as|30|Konnichiwa|🗻|富士山|Mt Fuji|🍣|壽司|Sushi
+kr|🇰🇷|南韓|South Korea|首爾|Seoul|as|30|Annyeong|🎤|K-pop 咪高峰|K-pop mic|🍗|韓式炸雞|Korean fried chicken
+th|🇹🇭|泰國|Thailand|曼谷|Bangkok|as|30|Sawasdee|🐘|大象|Elephant|🍜|泰式炒金邊粉|Pad Thai
+sg|🇸🇬|新加坡|Singapore|新加坡|Singapore|as|30|Hello|🦁|魚尾獅|Merlion|🍚|海南雞飯|Chicken rice
+my|🇲🇾|馬來西亞|Malaysia|吉隆坡|Kuala Lumpur|as|30|Selamat datang|🏙️|雙子塔|Petronas Towers|🥥|椰漿飯|Nasi lemak
+vn|🇻🇳|越南|Vietnam|河內|Hanoi|as|30|Xin chào|🛶|下龍灣|Ha Long Bay|🥖|越式法包|Banh mi
+ph|🇵🇭|菲律賓|Philippines|馬尼拉|Manila|as|30|Kumusta|🏝️|長灘島|Boracay|🥭|芒果乾|Dried mango
+in|🇮🇳|印度|India|新德里|New Delhi|as|50|Namaste|🐅|孟加拉虎|Bengal tiger|🍛|咖喱|Curry
+ae|🇦🇪|阿聯酋|UAE|阿布扎比|Abu Dhabi|as|50|Marhaba|🕌|清真寺|Grand Mosque|🥙|沙威瑪|Shawarma
+tr|🇹🇷|土耳其|Türkiye|安卡拉|Ankara|as|50|Merhaba|🎈|熱氣球|Hot air balloon|🍢|烤肉串|Kebab
+uk|🇬🇧|英國|United Kingdom|倫敦|London|eu|80|Hello|💂|御林軍|Royal guard|🐟|炸魚薯條|Fish and chips
+fr|🇫🇷|法國|France|巴黎|Paris|eu|80|Bonjour|🗼|巴黎鐵塔|Eiffel Tower|🥐|牛角包|Croissant
+de|🇩🇪|德國|Germany|柏林|Berlin|eu|80|Hallo|🏰|新天鵝堡|Neuschwanstein|🥨|德國鹹脆餅|Pretzel
+it|🇮🇹|意大利|Italy|羅馬|Rome|eu|80|Ciao|🏟️|羅馬鬥獸場|Colosseum|🍕|薄餅|Pizza
+es|🇪🇸|西班牙|Spain|馬德里|Madrid|eu|80|Hola|💃|佛蘭明高舞|Flamenco|🥘|西班牙海鮮飯|Paella
+ch|🇨🇭|瑞士|Switzerland|伯爾尼|Bern|eu|80|Grüezi|🏔️|阿爾卑斯山|The Alps|🫕|芝士火鍋|Cheese fondue
+nl|🇳🇱|荷蘭|Netherlands|阿姆斯特丹|Amsterdam|eu|80|Hoi|🌷|鬱金香|Tulip|🧀|荷蘭芝士|Dutch cheese
+ru|🇷🇺|俄羅斯|Russia|莫斯科|Moscow|eu|80|Privet|🪆|俄羅斯套娃|Matryoshka doll|🍲|羅宋湯|Borscht
+gr|🇬🇷|希臘|Greece|雅典|Athens|eu|80|Yia sou|🏛️|巴特農神廟|Parthenon|🫒|橄欖|Olives
+us|🇺🇸|美國|United States|華盛頓|Washington, D.C.|na|100|Hi|🗽|自由神像|Statue of Liberty|🍔|漢堡包|Burger
+ca|🇨🇦|加拿大|Canada|渥太華|Ottawa|na|100|Hello / Bonjour|🏒|冰球|Ice hockey|🥞|楓糖班戟|Maple pancakes
+mx|🇲🇽|墨西哥|Mexico|墨西哥城|Mexico City|na|100|Hola|🌵|仙人掌|Cactus|🌮|墨西哥夾餅|Taco
+br|🇧🇷|巴西|Brazil|巴西利亞|Brasília|sa|120|Olá|⚽|足球|Football|🫘|黑豆燉肉|Feijoada
+ar|🇦🇷|阿根廷|Argentina|布宜諾斯艾利斯|Buenos Aires|sa|120|Hola|🕺|探戈|Tango|🥩|牛扒|Steak
+pe|🇵🇪|秘魯|Peru|利馬|Lima|sa|120|Hola|🦙|羊駝|Llama|🌽|粟米|Corn
+eg|🇪🇬|埃及|Egypt|開羅|Cairo|af|100|Ahlan|🐫|駱駝|Camel|🫓|埃及大餅|Flatbread
+za|🇿🇦|南非|South Africa|比勒陀利亞|Pretoria|af|100|Sawubona|🦓|斑馬|Zebra|🍖|南非烤肉|Braai
+ke|🇰🇪|肯亞|Kenya|內羅畢|Nairobi|af|100|Jambo|🦒|長頸鹿|Giraffe|☕|肯亞咖啡|Kenyan coffee
+ma|🇲🇦|摩洛哥|Morocco|拉巴特|Rabat|af|100|Salam|🏜️|撒哈拉沙漠|Sahara Desert|🫖|薄荷茶|Mint tea
+au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo|🥧|肉批|Meat pie
+nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('
+').map(l=>{const f=l.split('|');
+  return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
 
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Explorer Identity</div>
-            <div style="font-size:12px;color:var(--muted);">Active navigator profile</div>
-          </div>
-          <select id="selectExplorer" class="btn">
-            <option value="Hei Hei Boy">Hei Hei Boy — Cap & Goggles Scout</option>
-            <option value="Ching Ching Girl">Ching Ching Girl — Visor & Goggles Ranger</option>
-          </select>
-        </div>
-      </section>
+const flagImg = (id) => {
+  const star5 = (cx, cy, r, rot = 0, fill = '#ffde00') => {
+    let pts = '';
+    for (let i = 0; i < 10; i++) {
+      const a = (i * 36 - 90 + rot) * Math.PI / 180;
+      const rad = i % 2 === 0 ? r : r * 0.382;
+      pts += `${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)} `;
+    }
+    return `<polygon points="${pts.trim()}" fill="${fill}"/>`;
+  };
+  const starN = (cx, cy, r, n, innerRatio = 0.42, fill = '#fff') => {
+    let pts = '';
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i * 180 / n - 90) * Math.PI / 180;
+      const rad = i % 2 === 0 ? r : r * innerRatio;
+      pts += `${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)} `;
+    }
+    return `<polygon points="${pts.trim()}" fill="${fill}"/>`;
+  };
+  const unionJack = `<rect width="30" height="20" fill="#012169"/><path d="M0,0L30,20M30,0L0,20" stroke="#fff" stroke-width="3.6"/><path d="M0,0L30,20M30,0L0,20" stroke="#c8102e" stroke-width="1.8"/><path d="M15,0V20M0,10H30" stroke="#fff" stroke-width="6"/><path d="M15,0V20M0,10H30" stroke="#c8102e" stroke-width="3.6"/>`;
 
-      <section id="tab-grades" class="hidden">
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Difficulty / Grade Band</div>
-            <div style="font-size:12px;color:var(--muted);">Preserves your existing math mission pool</div>
-          </div>
-          <select id="selectGrade" class="btn">
-            <option value="1-2">Year 1–2</option>
-            <option value="3-4">Year 3–4</option>
-            <option value="5-6">Year 5–6</option>
-            <option value="7-8">Year 7–8</option>
-            <option value="all" selected>All Grades</option>
-          </select>
-        </div>
+  const S = {
+    hk: `<rect width="60" height="40" fill="#de2910"/><g transform="translate(30,20)">${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0,0 C-4,-5 -4,-11 0,-13 C4,-11 4,-5 0,0" fill="#fff"/><circle cx="0" cy="-7.5" r="0.9" fill="#de2910"/></g>`).join('')}</g>`,
+    cn: `<rect width="60" height="40" fill="#de2910"/>${star5(10,10,5.5)}${star5(20,4,1.8,23)}${star5(24,8,1.8,45)}${star5(24,14,1.8,0)}${star5(20,18,1.8,23)}`,
+    jp: `<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="11" fill="#bc002d"/>`,
+    kr: `<rect width="60" height="40" fill="#fff"/><g transform="translate(30,20) rotate(-33.7)"><path d="M-10,0 A10,10 0 0,1 10,0 Z" fill="#cd2e3a"/><path d="M-10,0 A10,10 0 0,0 10,0 Z" fill="#0047a0"/><circle cx="-5" cy="0" r="5" fill="#cd2e3a"/><circle cx="5" cy="0" r="5" fill="#0047a0"/></g><g stroke="#000" stroke-width="1.5"><path d="M10,8L15,5M11.5,10.2L16.5,7.2M13,12.4L18,9.4"/><path d="M45,5L50,8M43.5,7.2L45.5,8.4M46.5,9L48.5,10.2M42,9.4L47,12.4"/><path d="M10,32L15,35M11.5,29.8L13.5,31M14.5,31.6L16.5,32.8M13,27.6L18,30.6"/><path d="M45,35L47,33.8M48,33.2L50,32M43.5,32.8L45.5,31.6M46.5,31L48.5,29.8M42,30.6L44,29.4M45,28.8L47,27.6"/></g>`,
+    th: `<rect width="60" height="40" fill="#a51931"/><rect y="6.67" width="60" height="26.67" fill="#f4f5f8"/><rect y="13.33" width="60" height="13.33" fill="#2d2a4a"/>`,
+    sg: `<rect width="60" height="20" fill="#ef3340"/><rect y="20" width="60" height="20" fill="#fff"/><circle cx="14.5" cy="10" r="6.8" fill="#fff"/><circle cx="17.2" cy="10" r="6.2" fill="#ef3340"/>${star5(21,6.5,1.4,0,'#fff')}${star5(18,9,1.4,0,'#fff')}${star5(24,9,1.4,0,'#fff')}${star5(19.2,12.8,1.4,0,'#fff')}${star5(22.8,12.8,1.4,0,'#fff')}`,
+    my: `${Array.from({length:14},(_,i)=>`<rect y="${(i*40/14).toFixed(2)}" width="60" height="${(40/14+0.2).toFixed(2)}" fill="${i%2===0?'#cc0001':'#fff'}"/>`).join('')}<rect width="30" height="22.86" fill="#010066"/><circle cx="11.5" cy="11.4" r="6.8" fill="#fc0"/><circle cx="13.3" cy="11.4" r="5.9" fill="#010066"/>${starN(18.5,11.4,5.5,14,0.45,'#fc0')}`,
+    vn: `<rect width="60" height="40" fill="#da251d"/>${star5(30,20,10.5)}`,
+    ph: `<rect width="60" height="20" fill="#0038a8"/><rect y="20" width="60" height="20" fill="#ce1126"/><polygon points="0,0 26,20 0,40" fill="#fff"/><circle cx="9.5" cy="20" r="3.4" fill="#fcd116"/>${starN(9.5,20,6.2,8,0.55,'#fcd116')}${star5(3.2,6,1.6,0,'#fcd116')}${star5(3.2,34,1.6,0,'#fcd116')}${star5(21.5,20,1.6,0,'#fcd116')}`,
+    in: `<rect width="60" height="13.33" fill="#ff9933"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.67" width="60" height="13.33" fill="#138808"/><circle cx="30" cy="20" r="5.2" fill="none" stroke="#000080" stroke-width="0.9"/><circle cx="30" cy="20" r="1.1" fill="#000080"/>`,
+    ae: `<rect width="60" height="13.33" fill="#00732f"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.67" width="60" height="13.33" fill="#000"/><rect width="15" height="40" fill="#ff0000"/>`,
+    tr: `<rect width="60" height="40" fill="#e30a17"/><circle cx="22" cy="20" r="9.5" fill="#fff"/><circle cx="24.5" cy="20" r="7.6" fill="#e30a17"/>${star5(32.5,20,4.2,-18,'#fff')}`,
+    uk: `<rect width="60" height="40" fill="#012169"/><path d="M0,0L60,40M60,0L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0L60,40M60,0L0,40" stroke="#c8102e" stroke-width="3.5"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="11"/><path d="M30,0V40M0,20H60" stroke="#c8102e" stroke-width="6.5"/>`,
+    fr: `<rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ed2939"/>`,
+    de: `<rect width="60" height="13.33" fill="#000"/><rect y="13.33" width="60" height="13.34" fill="#dd0000"/><rect y="26.67" width="60" height="13.33" fill="#ffce00"/>`,
+    it: `<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>`,
+    es: `<rect width="60" height="10" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/><rect y="30" width="60" height="10" fill="#aa151b"/><rect x="14" y="15.5" width="6" height="8" rx="2" fill="#aa151b" stroke="#f1bf00" stroke-width="0.6"/><rect x="12" y="15" width="1.2" height="9" fill="#999"/><rect x="20.8" y="15" width="1.2" height="9" fill="#999"/>`,
+    ch: `<rect width="60" height="40" fill="#d52b1e"/><rect x="26" y="8" width="8" height="24" fill="#fff"/><rect x="18" y="16" width="24" height="8" fill="#fff"/>`,
+    nl: `<rect width="60" height="13.33" fill="#ae1c28"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.67" width="60" height="13.33" fill="#21468b"/>`,
+    ru: `<rect width="60" height="13.33" fill="#fff"/><rect y="13.33" width="60" height="13.34" fill="#0039a6"/><rect y="26.67" width="60" height="13.33" fill="#d52b1e"/>`,
+    gr: `${Array.from({length:9},(_,i)=>`<rect y="${(i*40/9).toFixed(2)}" width="60" height="${(40/9+0.2).toFixed(2)}" fill="${i%2===0?'#0d5eaf':'#fff'}"/>`).join('')}<rect width="22.2" height="22.2" fill="#0d5eaf"/><rect x="8.9" width="4.4" height="22.2" fill="#fff"/><rect y="8.9" width="22.2" height="4.4" fill="#fff"/>`,
+    us: `${Array.from({length:13},(_,i)=>`<rect y="${(i*40/13).toFixed(2)}" width="60" height="${(40/13+0.2).toFixed(2)}" fill="${i%2===0?'#b22234':'#fff'}"/>`).join('')}<rect width="25" height="21.54" fill="#3c3b6e"/>${[0,1,2,3,4].map(r=>[0,1,2,3,4,5].map(c=>`<circle cx="${(2.3+c*4.1).toFixed(1)}" cy="${(2.3+r*4.2).toFixed(1)}" r="0.85" fill="#fff"/>`).join('')).join('')}`,
+    ca: `<rect width="15" height="40" fill="#ff0000"/><rect x="15" width="30" height="40" fill="#fff"/><rect x="45" width="15" height="40" fill="#ff0000"/><path d="M30,8L32,14L36,13L34,18L39,19L35,23L36,26L31,25V31H29V25L24,26L25,23L21,19L26,18L24,13L28,14Z" fill="#ff0000"/>`,
+    mx: `<rect width="20" height="40" fill="#006847"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/><circle cx="30" cy="20" r="4" fill="#7a5230"/><path d="M25,22 A5.5,4 0 0,0 35,22" fill="none" stroke="#006847" stroke-width="1.3"/>`,
+    br: `<rect width="60" height="40" fill="#009c3b"/><polygon points="30,4 55,20 30,36 5,20" fill="#ffdf00"/><circle cx="30" cy="20" r="8.5" fill="#002776"/><path d="M21.8,18.5 Q30,16 38.2,21.5" fill="none" stroke="#fff" stroke-width="1.6"/>`,
+    ar: `<rect width="60" height="13.33" fill="#74acdf"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.67" width="60" height="13.33" fill="#74acdf"/>${starN(30,20,5,16,0.55,'#f6b40e')}<circle cx="30" cy="20" r="2.6" fill="#f6b40e"/>`,
+    pe: `<rect width="20" height="40" fill="#d91023"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#d91023"/>`,
+    eg: `<rect width="60" height="13.33" fill="#ce1126"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.67" width="60" height="13.33" fill="#000"/><path d="M27,16 L30,14.5 L33,16 L32,24.5 L28,24.5 Z" fill="#c09300"/>`,
+    za: `<rect width="60" height="15" fill="#e03c31"/><rect y="25" width="60" height="15" fill="#001489"/><polygon points="0,0 24,20 0,40" fill="#000"/><polyline points="0,3.5 21,20 0,36.5" fill="none" stroke="#ffb81c" stroke-width="3"/><path d="M0,0 L26,20 L60,20 M0,40 L26,20" fill="none" stroke="#fff" stroke-width="9"/><path d="M0,0 L26,20 L60,20 M0,40 L26,20" fill="none" stroke="#007749" stroke-width="5.5"/>`,
+    ke: `<rect width="60" height="12" fill="#000"/><rect y="14" width="60" height="12" fill="#bb0000"/><rect y="28" width="60" height="12" fill="#006600"/><path d="M23,10 L37,30 M37,10 L23,30" stroke="#fff" stroke-width="1.3"/><ellipse cx="30" cy="20" rx="4.2" ry="8" fill="#bb0000" stroke="#fff" stroke-width="0.9"/><ellipse cx="30" cy="20" rx="1.2" ry="3.5" fill="#fff"/>`,
+    ma: `<rect width="60" height="40" fill="#c1272d"/><polygon points="30,11 35.3,27.3 21.4,17.2 38.6,17.2 24.7,27.3" fill="none" stroke="#006233" stroke-width="1.8"/>`,
+    au: `<rect width="60" height="40" fill="#00008b"/>${unionJack}${starN(15,30,5.2,7,0.42,'#fff')}${starN(45,7,2.4,7,0.42,'#fff')}${starN(38,17,2.4,7,0.42,'#fff')}${starN(52,15,2.4,7,0.42,'#fff')}${starN(45,32,2.4,7,0.42,'#fff')}${star5(48,23,1.5,0,'#fff')}`,
+    nz: `<rect width="60" height="40" fill="#00247d"/>${unionJack}${star5(45,7.5,2.3,0,'#fff')}${star5(45,7.5,1.4,0,'#cc142b')}${star5(38.5,17,2.1,0,'#fff')}${star5(38.5,17,1.3,0,'#cc142b')}${star5(51,15,2.1,0,'#fff')}${star5(51,15,1.3,0,'#cc142b')}${star5(45,32,2.6,0,'#fff')}${star5(45,32,1.6,0,'#cc142b')}`
+  };
 
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Maths Topic Filter</div>
-            <div style="font-size:12px;color:var(--muted);">Toggle active mission topics</div>
-          </div>
-          <div class="topic-pills" id="topicPills">
-            <button type="button" class="btn active" data-topic="arithmetic">Arithmetic</button>
-            <button type="button" class="btn active" data-topic="fractions">Fractions</button>
-            <button type="button" class="btn active" data-topic="geometry">Geometry</button>
-          </div>
-        </div>
+  return `<svg viewBox="0 0 60 40" style="height:1em;width:1.5em;vertical-align:-0.15em;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);display:inline-block">${S[id] || ''}</svg>`;
+};
 
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Show Hints & Explanations</div>
-            <div style="font-size:12px;color:var(--muted);">Display explorer reasoning after each answer</div>
-          </div>
-          <input type="checkbox" id="chkHints" checked />
-        </div>
-      </section>
+const START_IDS = ['us', 'au', 'hk'];
+const HOMES={hk:[82,40],au:[85,68],us:[20,33]};
+const HOME_NEIGHBOR = { hk: 'cn', au: 'nz', us: 'ca' };
+const COORDS={
+  hk:[82,40],cn:[77,32],jp:[89,33],kr:[86,34],th:[75,44],sg:[76,49],my:[76,48],vn:[78,44],ph:[84,45],
+  in:[68,41],ae:[61,41],tr:[56,31],uk:[47,20],fr:[49,25],de:[51,22],it:[51,28],es:[46,29],ch:[50,25],
+  nl:[49,21],ru:[65,18],gr:[54,31],us:[20,33],ca:[21,23],mx:[19,42],br:[34,58],ar:[30,72],pe:[26,56],
+  eg:[56,38],za:[54,69],ke:[58,51],ma:[45,35],au:[85,68],nz:[95,77]
+};
+const CT={as:['亞洲','Asia','🌏',74,22],eu:['歐洲','Europe','🏰',53,20],af:['非洲','Africa','🦒',55,50],na:['北美洲','North America','🗽',22,27],sa:['南美洲','South America','🦙',33,62],oc:['大洋洲','Oceania','🦘',93,78]};
 
-      <section id="tab-parent" class="hidden">
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Sound Effects</div>
-            <div style="font-size:12px;color:var(--muted);">Synthesized launch & chime feedback</div>
-          </div>
-          <input type="checkbox" id="chkSound" checked />
-        </div>
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:700;">Daily Session Target</div>
-            <div style="font-size:12px;color:var(--muted);">Hubs to secure in a study run</div>
-          </div>
-          <select id="selectTargetHubs" class="btn">
-            <option value="2">2 Hubs</option>
-            <option value="4" selected>4 Hubs</option>
-            <option value="6">6 Hubs</option>
-          </select>
-        </div>
-      </section>
+function ticketPrice(c) {
+  if (c.id === S.home) return 0;
+  if (S.home === 'hk') return c.p;
+  const [x1, y1] = COORDS[S.home] || HOMES[S.home];
+  const [x2, y2] = COORDS[c.id] || [CT[c.ct][3], CT[c.ct][4]];
+  const dist = Math.hypot(x2 - x1, y2 - y1);
+  return Math.max(10, Math.min(150, Math.round(dist * 2.1 / 10) * 10));
+}
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button class="btn" id="btnResetKeepExplorer">Reset Progress (Keep Explorer)</button>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:12px;color:var(--muted);">Saved automatically to this browser</span>
-          <button class="btn primary" id="btnDone">Done</button>
-        </div>
-      </div>
+const worldList=()=>C.filter(c=>c.id!==S.home);
+const getPins=()=>{const hc=C.find(x=>x.id===S.home)||C[0],[hx,hy]=HOMES[hc.id]||[82,40];return[
+  {id:hc.id,ic:'🏠',zh:hc.zh,en:hc.en,x:hx,y:hy,t:'home'},
+  ...Object.keys(CT).map(k=>({id:k,ic:CT[k][2],zh:CT[k][0],en:CT[k][1],x:CT[k][3],y:CT[k][4],t:'ct'})),
+  {id:'geo',ic:'🌍',zh:'地理挑戰',en:'Geography quiz',x:40,y:40,t:'sp'},
+  {id:'boss',ic:'✈️',zh:'環遊世界挑戰',en:'Around the World',x:70,y:70,t:'boss'}]};
+const SOUV=20,FOODP=6;
+
+function buildMapSVG(mode){
+  const isCyber = mode === 'cyber';
+  const oceanBg = isCyber
+    ? `<defs>
+        <linearGradient id="cyberOcean" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#050b1d"/>
+          <stop offset="55%" stop-color="#091736"/>
+          <stop offset="100%" stop-color="#0d2247"/>
+        </linearGradient>
+        <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <rect width="400" height="200" fill="url(#cyberOcean)"/>
+      <g stroke="rgba(0,245,212,.14)" stroke-width="0.7" fill="none">
+        ${Array.from({length:9},(_,i)=>`<line x1="0" y1="${i*25}" x2="400" y2="${i*25}"/>`).join('')}
+        ${Array.from({length:17},(_,i)=>`<line x1="${i*25}" y1="0" x2="${i*25}" y2="200"/>`).join('')}
+        <ellipse cx="200" cy="100" rx="185" ry="88" stroke-dasharray="3 4"/>
+      </g>`
+    : `<defs>
+        <linearGradient id="proOcean" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0c4a6e"/>
+          <stop offset="60%" stop-color="#0369a1"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#proOcean)"/>
+      <g stroke="rgba(224,242,254,.18)" stroke-width="0.7" stroke-dasharray="2 3" fill="none">
+        ${[40,70,100,130,160].map(y=>`<line x1="0" y1="${y}" x2="400" y2="${y}"/>`).join('')}
+        ${[50,100,150,200,250,300,350].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="200"/>`).join('')}
+      </g>`;
+
+  const landFill = isCyber ? 'rgba(0,245,212,.14)' : '#d9f2d0';
+  const landStroke = isCyber ? '#00f5d4' : '#38bdf8';
+  const glowAttr = isCyber ? ' filter="url(#neonGlow)"' : '';
+  const routes = isCyber
+    ? `<g stroke="#00bbf9" stroke-width="1.3" stroke-dasharray="4 3" fill="none" opacity=".85" filter="url(#neonGlow)">
+        <path d="M328 80 Q260 20 212 42"/>
+        <path d="M328 80 Q200 0 90 50"/>
+        <path d="M328 80 Q360 110 352 128"/>
+        <path d="M90 50 Q190 95 220 90"/>
+      </g>`
+    : `<g stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4 4" fill="none" opacity=".85">
+        <path d="M328 80 Q260 20 212 42"/>
+        <path d="M328 80 Q200 0 90 50"/>
+        <path d="M328 80 Q360 110 352 128"/>
+      </g>`;
+
+  return `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none">
+    ${oceanBg}
+    <g fill="${landFill}" stroke="${landStroke}" stroke-width="1.5" stroke-linejoin="round"${glowAttr}>
+      <path d="M17 28 L44 22 L94 17 L117 22 L133 39 L128 50 L111 72 L100 75 L96 82 L106 89 L113 92 L108 93 L90 84 L80 74 L70 64 L61 47 L44 33 L17 39Z"/>
+      <path d="M150 10 L180 14 L158 33 L140 22Z"/>
+      <path d="M113 91 L133 89 L161 106 L156 124 L136 142 L124 161 L117 155 L120 120 L110 106Z"/>
+      <path d="M189 60 L189 51 L194 47 L206 42 L209 37 L206 31 L217 22 L233 22 L244 28 L244 50 L231 54 L222 58 L217 56 L211 51 L200 58Z"/>
+      <path d="M194 44 L201 43 L198 35 L193 38Z"/>
+      <path d="M244 28 L267 22 L311 14 L356 20 L400 24 L389 33 L356 44 L344 56 L336 67 L322 78 L317 89 L311 94 L306 83 L298 76 L289 91 L280 78 L267 72 L261 83 L248 86 L239 67 L231 54 L244 50Z"/>
+      <path d="M343 65 L351 60 L358 49 L361 53 L352 63Z"/><path d="M310 95 L330 99 L346 102 L330 106 L314 101Z"/><path d="M341 78 L346 80 L345 90 L340 87Z"/>
+      <path d="M181 77 L194 60 L211 59 L236 66 L248 87 L257 87 L244 117 L236 131 L222 139 L213 117 L210 96 L191 94 L181 84Z"/>
+      <path d="M250 117 L254 115 L252 130 L248 128Z"/>
+      <path d="M327 124 L344 113 L358 112 L370 130 L363 142 L350 139 L328 138Z"/><path d="M391 138 L397 143 L389 151 L386 148Z"/>
+    </g>
+    ${routes}
+  </svg>`;
+}
+
+// ========== drawings ==========
+const DZ=['北','東北','東','東南','南','西南','西','西北'],
+      DE=['North','North-East','East','South-East','South','South-West','West','North-West'];
+
+function compassSVG(k){
+  let s='<svg viewBox="0 0 200 200" class="shape"><circle cx="100" cy="100" r="78" fill="#e8f3ff" stroke="#2d2357" stroke-width="3"/>';
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,sn=Math.sin(a),cs=Math.cos(a);
+    s+=`<line x1="${100+62*sn}" y1="${100-62*cs}" x2="${100+78*sn}" y2="${100-78*cs}" stroke="#2d2357" stroke-width="${i%2?2:4}"/>`}
+  s+=`<text x="100" y="16" font-size="16" font-weight="bold" text-anchor="middle" fill="#e74c3c">${w('北','N')}</text>`;
+  if(k>=0)s+=`<g transform="rotate(${k*45} 100 100)"><line x1="100" y1="100" x2="100" y2="45" stroke="#e74c3c" stroke-width="7" stroke-linecap="round"/><polygon points="100,26 88,50 112,50" fill="#e74c3c"/></g>`;
+  return s+'<circle cx="100" cy="100" r="7" fill="#2d2357"/></svg>';
+}
+function rectSVG(W,H,tw,th){
+  const sc=Math.min(200/W,120/H),wd=W*sc,h=H*sc,x=180-wd/2,y=95-h/2;
+  return `<svg viewBox="0 0 340 200" class="fig"><rect x="${x}" y="${y}" width="${wd}" height="${h}" fill="#c9f2d8" stroke="#2d2357" stroke-width="3"/>
+   <text x="${x+wd/2}" y="${y+h+26}" text-anchor="middle" font-size="20" font-weight="bold">${tw}</text>
+   <text x="${x-10}" y="${y+h/2+7}" text-anchor="end" font-size="20" font-weight="bold">${th}</text></svg>`;
+}
+function areaSVG(k,b,h,t){
+  const T=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="18" font-weight="bold">${s}</text>`;
+  const st='fill="#ffe08a" stroke="#2d2357" stroke-width="3"',ds='stroke="#e74c3c" stroke-width="2.5" stroke-dasharray="6 5"';
+  let s='<svg viewBox="0 0 340 200" class="fig">';
+  if(k===0)s+=`<polygon points="60,160 240,160 290,50 110,50" ${st}/><line x1="110" y1="50" x2="110" y2="160" ${ds}/>${T(150,188,b+' cm')}${T(118,112,h+' cm','start')}`;
+  else if(k===1)s+=`<polygon points="50,160 270,160 150,40" ${st}/><line x1="150" y1="40" x2="150" y2="160" ${ds}/>${T(160,188,b+' cm')}${T(158,112,h+' cm','start')}`;
+  else s+=`<polygon points="40,160 290,160 230,50 100,50" ${st}/><line x1="100" y1="50" x2="100" y2="160" ${ds}/>${T(165,40,t+' cm')}${T(165,188,b+' cm')}${T(108,112,h+' cm','start')}`;
+  return s+'</svg>';
+}
+function cuboidSVG(l,wd,h){
+  const st='stroke="#2d2357" stroke-width="3"';
+  return `<svg viewBox="0 0 320 220" class="fig"><polygon points="70,80 220,80 220,180 70,180" fill="#9fd8ff" ${st}/><polygon points="70,80 120,40 270,40 220,80" fill="#c9ecff" ${st}/><polygon points="220,80 270,40 270,140 220,180" fill="#6fbff5" ${st}/>
+   <text x="145" y="206" text-anchor="middle" font-size="18" font-weight="bold">${l}</text><text x="62" y="136" text-anchor="end" font-size="18" font-weight="bold">${h}</text><text x="250" y="178" font-size="18" font-weight="bold">${wd}</text></svg>`;
+}
+function circleSVG(lab,rad){
+  return `<svg viewBox="0 0 200 200" class="shape"><circle cx="100" cy="100" r="80" fill="#ffe08a" stroke="#2d2357" stroke-width="3"/>
+  <line x1="${rad?100:20}" y1="100" x2="180" y2="100" stroke="#e74c3c" stroke-width="4"/><circle cx="100" cy="100" r="4" fill="#2d2357"/>
+  <text x="${rad?140:100}" y="88" text-anchor="middle" font-size="20" font-weight="bold">${lab}</text></svg>`;
+}
+function tankSVG(h1,h2){
+  return `<svg viewBox="0 0 340 210" class="fig"><rect x="92" y="${190-h2*7}" width="156" height="${h2*7}" fill="#9fd8ff"/>
+  <path d="M90 30 L90 190 L250 190 L250 30" fill="none" stroke="#2d2357" stroke-width="3"/>
+  <line x1="92" y1="${190-h1*7}" x2="248" y2="${190-h1*7}" stroke="#e74c3c" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <ellipse cx="170" cy="176" rx="32" ry="13" fill="#8d8d8d"/>
+  <text x="82" y="${196-h1*7}" text-anchor="end" font-size="16" font-weight="bold" fill="#e74c3c">${h1} cm</text>
+  <text x="258" y="${196-h2*7}" font-size="16" font-weight="bold" fill="#1f6fb2">${h2} cm</text></svg>`;
+}
+function pieSVG(it,hide){
+  let s='<svg viewBox="0 0 220 220" class="shape">',a0=-Math.PI/2;
+  it.forEach((o,i)=>{const a1=a0+o.p/100*2*Math.PI,m=(a0+a1)/2,P=(r,a)=>`${110+r*Math.cos(a)} ${110+r*Math.sin(a)}`;
+    s+=`<path d="M110 110 L${P(100,a0)} A100 100 0 ${o.p>50?1:0} 1 ${P(100,a1)}Z" fill="${BCOL[i]}" stroke="#fff" stroke-width="2"/>
+    <text x="${110+62*Math.cos(m)}" y="${108+62*Math.sin(m)}" text-anchor="middle" font-size="17">${o.e}</text>
+    <text x="${110+62*Math.cos(m)}" y="${126+62*Math.sin(m)}" text-anchor="middle" font-size="15" font-weight="bold">${i===hide?'?':o.p+'%'}</text>`;a0=a1});
+  return s+'</svg>';
+}
+
+// ========== geography ==========
+function geoQ(d,c,force){
+  c=c||pick(worldList());
+  const k=force!==undefined?force:pick(d===1?[0,0,2,3]:[0,1,2,3]);
+  const oth=()=>{const same=shuffle(worldList().filter(x=>x.id!==c.id&&x.ct===c.ct)),dif=shuffle(worldList().filter(x=>x.ct!==c.ct));return(d===1?[...dif,...same]:[...same,...dif]).slice(0,3)};
+  const nm=x=>w(x.zh,x.en),cap=x=>w(x.cz,x.ce),ctn=k=>CT[k][2]+' '+w(CT[k][0],CT[k][1]);
+  const tip=[`${flagImg(c.id)} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${flagImg(c.id)} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
+  const flag=`<div class="flag">${flagImg(c.id,160)}</div>`;
+  if(k===0)return{zh:`${c.zh}的首都是？`,en:`What is the capital of ${c.en}?`,v:flag,c:shuffle([c,...oth()].map(cap)),a:cap(c),tip,capOf:c.id};
+  if(k===1)return{zh:`${c.cz}是哪個國家的首都？`,en:`${c.ce} is the capital of which country?`,v:'',c:shuffle([c,...oth()].map(x=>flagImg(x.id)+' '+nm(x))),a:flagImg(c.id)+' '+nm(c),tip};
+  if(k===2){const cs=shuffle(Object.keys(CT).filter(x=>x!==c.ct)).slice(0,3);
+    return{zh:`${c.zh}在哪一個洲？`,en:`Which continent is ${c.en} in?`,v:flag,c:shuffle([c.ct,...cs]).map(ctn),a:ctn(c.ct),tip}}
+  return{zh:'這是哪個國家的國旗？',en:'Which country has this flag?',v:flag,c:shuffle([c,...oth()].map(nm)),a:nm(c),tip};
+}
+
+// ========== TOPICS ==========
+const TOPICS=[
+{id:'geo',g:0,ic:'🌍',zh:'地理問答',en:'Geography quiz',gen:d=>geoQ(d)},
+{id:'mf',g:4,ic:'🔢',zh:'倍數和因數',en:'Multiples & factors',gen(d){
+  if(Math.random()<.5){const a=pick(D(d,[[2,5,10],[3,4,6],[6,7,8,9,12]])),ans=a*R(3,12),s=new Set([ans]);
+    while(s.size<4){const x=ans+R(-15,15);if(x>1&&x%a!==0)s.add(x)}
+    return{zh:`哪一個是 ${a} 的倍數？`,en:`Which is a multiple of ${a}?`,v:'',c:shuffle([...s]),a:ans,tip:`${ans} = ${a} × ${ans/a}`}}
+  const n=pick(D(d,[[12,16,20,24],[18,28,30,36,40],[42,45,48,54,60,72]])),fs=[];for(let i=2;i<n;i++)if(n%i===0)fs.push(i);
+  const ans=pick(fs),s=new Set([ans]);let g=0;
+  while(s.size<4&&g++<300){const x=R(2,n-1);if(n%x!==0)s.add(x)}
+  return{zh:`哪一個是 ${n} 的因數？`,en:`Which is a factor of ${n}?`,v:'',c:shuffle([...s]),a:ans,tip:[`${n} ÷ ${ans} = ${n/ans}，可以整除`,`${n} ÷ ${ans} = ${n/ans} exactly`]}}},
+{id:'hcf',g:4,ic:'🤝',zh:'H.C.F. 和 L.C.M.',en:'H.C.F. & L.C.M.',gen(d){
+  const g=R(...D(d,[[2,4],[2,6],[3,9]])),pr=pick(D(d,[[[1,2],[2,3],[1,3]],[[2,3],[3,4],[2,5],[3,5]],[[3,4],[4,5],[3,7],[5,6],[2,7]]])),x=pr[0],y=pr[1],a=g*x,b=g*y;
+  if(Math.random()<.5)return{zh:`${a} 和 ${b} 的 H.C.F.（最大公因數）是？`,en:`What is the H.C.F. of ${a} and ${b}?`,v:'',c:L(g,[a,b,1,g*2,g+1],1),a:g,
+    tip:[`${a} = ${g} × ${x}，${b} = ${g} × ${y}，所以 H.C.F. = ${g}`,`${a} = ${g} × ${x}, ${b} = ${g} × ${y}, so H.C.F. = ${g}`]};
+  const l=g*x*y;return{zh:`${a} 和 ${b} 的 L.C.M.（最小公倍數）是？`,en:`What is the L.C.M. of ${a} and ${b}?`,v:'',c:L(l,[a*b,l*2,g,l+g,a+b],1),a:l,
+    tip:[`${a} 和 ${b} 最小的公倍數是 ${l}`,`The smallest common multiple of ${a} and ${b} is ${l}`]}}},
+{id:'mix',g:4,ic:'🧩',zh:'四則混合計算',en:'Order of operations',gen(d){
+  const k=R(0,d===1?1:3);let e,ans,wr;
+  if(k===0){const a=R(2,10*d+10),b=R(2,9),c=R(2,9);e=`${a} + ${b} × ${c}`;ans=a+b*c;wr=(a+b)*c}
+  else if(k===1){const a=R(2,10*d),b=R(2,9),c=R(2,9);e=`(${a} + ${b}) × ${c}`;ans=(a+b)*c;wr=a+b*c}
+  else if(k===2){const c=R(2,9),q=R(2,9),b=c*q,a=R(b+1,b+40);e=`${a} − ${b} ÷ ${c}`;ans=a-q;wr=Math.floor((a-b)/c)}
+  else{const a=R(3,12),b=R(3,9),c=R(2,b-1);e=`${a} × ${b} − ${c}`;ans=a*b-c;wr=a*(b-c)}
+  return{zh:'計一計',en:'Work it out',v:big(`${e} = ?`),c:L(ans,[wr,ans+1,ans-1,ans+10]),a:ans,tip:[`先計括號，再乘除，後加減 → ${ans}`,`Brackets first, then × ÷, then + − → ${ans}`]}}},
+{id:'fr4',g:4,ic:'🍕',zh:'分數',en:'Fractions',gen(d){
+  const b=R(3,D(d,[6,9,12])),m=R(2,d===1?3:5);let a=R(1,b-1);while(gcd(a,b)>1)a=R(1,b-1);
+  const k=R(0,d===1?1:3);
+  if(k===0)return{zh:'? 是什麼數？',en:'Find the missing number',v:`<div class="big">${FR(a,b)} = ${FR('?',b*m)}</div>`,c:L(a*m,[a+m,a*m+1,a*m-1,a],1),a:a*m,tip:[`分母 × ${m}，分子也要 × ${m}`,`Denominator × ${m}, so numerator × ${m}`]};
+  if(k===1){const f=FC(a,b,[[a+1,b],[a,b+1],[a*m-1,b*m],[a,b*m],[a*m,b]]);
+    return{zh:'化簡成最簡分數',en:'Simplify fully',v:big(`${a*m}/${b*m}`),c:f.c,a:f.a,tip:[`分子和分母同時 ÷ ${m}`,`Divide top and bottom by ${m}`]}}
+  if(k===2){const b2=pick([3,4,5,6,7,8,9,10,12].filter(x=>x!==b));let a2=R(1,b2-1);if(a2*b===a*b2)a2=a2===1?2:a2-1;
+    const A=`${a}/${b}`,B=`${a2}/${b2}`;
+    return{zh:'哪一個分數較大？',en:'Which fraction is bigger?',v:'',c:shuffle([A,B]),a:a*b2>a2*b?A:B,tip:[`通分母比較：${a*b2}/${b*b2} 和 ${a2*b}/${b*b2}`,`Use a common denominator: ${a*b2}/${b*b2} and ${a2*b}/${b*b2}`]}}
+  const W=R(1,4),n=W*b+a,f=FC(n,b,[[n+b,b],[W*b+b-a,b],[n-b,b]]);
+  return{zh:'化成帶分數',en:'Change to a mixed number',v:big(`${n}/${b}`),c:f.c,a:f.a,tip:[`${n} ÷ ${b} = ${W} 餘 ${a}`,`${n} ÷ ${b} = ${W} remainder ${a}`]}}},
+{id:'dec4',g:4,ic:'🔟',zh:'小數',en:'Decimals',gen(d){
+  const k=R(0,d===1?1:3);
+  if(k===0){const i=R(101,9999),s=(i/100).toFixed(2),t=Math.random()<.5,dg=t?Math.floor(i/10)%10:i%10;
+    return{zh:`${s} 的${t?'十分位':'百分位'}數字是什麼？`,en:`Which digit is in the ${t?'tenths':'hundredths'} place?`,v:big(s),c:L(dg,[...s.replace('.','')].map(Number),0,1,9),a:dg,
+      tip:[`${s}：十分位 ${Math.floor(i/10)%10}，百分位 ${i%10}`,`${s}: tenths ${Math.floor(i/10)%10}, hundredths ${i%10}`]}}
+  if(k===1){const a=R(1,8),b=R(1,9),c=R(1,9),arr=[...new Set([+(a+'.'+b),+(a+'.'+b+c),+(a+'.0'+c),+((a+1)+'.0'+b)])],mx=Math.random()<.5,ans=mx?Math.max(...arr):Math.min(...arr);
+    return{zh:`哪一個數${mx?'最大':'最小'}？`,en:`Which number is the ${mx?'biggest':'smallest'}?`,v:'',c:shuffle(arr),a:ans,tip:['先比整數部分，再比十分位、百分位','Compare whole numbers, then tenths, then hundredths']}}
+  if(k===2){const dp=d===3?2:1,sc=10**dp,x=R(sc+1,sc*20),y=R(sc+1,sc*20),p=Math.random()<.5,X=p?x:Math.max(x,y),Y=p?y:Math.min(x,y),ans=rd((p?X+Y:X-Y)/sc),sx=(X/sc).toFixed(dp),sy=(Y/sc).toFixed(dp),line=`${sx} ${p?'+':'−'} ${sy} = ${ans}`;
+    return{zh:'計一計',en:p?'Add':'Subtract',v:big(`${sx} ${p?'+':'−'} ${sy} = ?`),c:L(ans,[rd(ans+1),rd(ans-1),rd(ans*10)],0,1/sc),a:ans,tip:[`小數點要對齊：${line}`,`Line up the decimal points: ${line}`]}}
+  const dn=d===3&&Math.random()<.5?100:10,n=R(1,dn-1),ans=rd(n/dn);
+  return{zh:'化成小數',en:'Write as a decimal',v:big(`${n}/${dn}`),c:L(ans,[rd(n/(dn===10?100:10)),n,rd(ans+0.1)],0,dn===10?0.1:0.01),a:ans,tip:`${n}/${dn} = ${ans}`}}},
+{id:'peri',g:4,ic:'🟩',zh:'周界和面積',en:'Perimeter & area',gen(d){
+  const sq=Math.random()<.3,W=R(2,D(d,[8,12,20])),H=sq?W:R(2,D(d,[6,10,15])),P=2*(W+H),A=W*H,ar=Math.random()<.5,u=ar?' cm²':' cm';
+  if(d===3&&Math.random()<.4)return{zh:`長方形的面積是 ${A} cm²，長 ${W} cm，闊是多少？`,en:`A rectangle has area ${A} cm² and length ${W} cm. What is the width?`,v:'',c:L(H,[A-W,H+1,H-1],1).map(x=>x+' cm'),a:H+' cm',tip:`${A} ÷ ${W} = ${H}`};
+  return{zh:`這個${sq?'正方形':'長方形'}的${ar?'面積':'周界'}是多少？`,en:`What is the ${ar?'area':'perimeter'} of this ${sq?'square':'rectangle'}?`,v:rectSVG(W,H,W+' cm',H+' cm'),
+    c:L(ar?A:P,[ar?P:A,W+H,ar?A+W:P+2,ar?A-H:P-2],1).map(x=>x+u),a:(ar?A:P)+u,tip:ar?`${W} × ${H} = ${A} cm²`:`(${W} + ${H}) × 2 = ${P} cm`}}},
+{id:'dir',g:4,ic:'🧭',zh:'八個方向',en:'8 compass points',gen(d){
+  const nm=k=>w(DZ[k],DE[k]);
+  if(d===3&&Math.random()<.5){const k=R(0,7),t=pick([2,4,6]),cw=Math.random()<.5,ans=(k+(cw?t:8-t))%8,deg=t*45;
+    return{zh:`小明面向${DZ[k]}，${cw?'順':'逆'}時針轉 ${deg}°，現在面向哪裏？`,en:`Siu Ming faces ${DE[k]}. He turns ${deg}° ${cw?'clockwise':'anticlockwise'}. Which way does he face now?`,v:compassSVG(-1),
+      c:shuffle([ans,(ans+2)%8,(ans+4)%8,(ans+6)%8]).map(nm),a:nm(ans),tip:[`每 45° 轉一格，${deg}° 即 ${t} 格`,`Each 45° is one step, so ${deg}° is ${t} steps`]}}
+  const pool=d===1?[0,2,4,6]:[0,1,2,3,4,5,6,7],k=pick(pool),s=new Set([k]);while(s.size<4)s.add(pick(pool));
+  return{zh:'箭頭指向哪個方向？',en:'Which direction does the arrow point?',v:compassSVG(k),c:shuffle([...s]).map(nm),a:nm(k),
+    tip:['北在上面。順時針：北、東北、東、東南、南、西南、西、西北','N is at the top. Clockwise: N, NE, E, SE, S, SW, W, NW']}}},
+{id:'md4',g:4,ic:'✖️',zh:'多位數乘除',en:'Multiply & divide',gen(d){
+  if(Math.random()<.5){let a,b;if(d===1){a=R(11,99);b=R(2,9)}else if(d===2){a=R(101,999);b=R(2,9)}else{a=R(11,99);b=R(11,99)}const r=a*b;
+    return{zh:'計一計',en:'Multiply',v:big(`${a} × ${b} = ?`),c:L(r,[r+10,r-10,r+b,r-a,r+100],1),a:r,tip:`${a} × ${b} = ${r}`}}
+  const b=R(2,9),q=R(...D(d,[[11,30],[21,99],[101,199]])),a=b*q;
+  return{zh:'計一計',en:'Divide',v:big(`${a} ÷ ${b} = ?`),c:L(q,[q+1,q-1,q+10,q-10],1),a:q,tip:`${b} × ${q} = ${a}`}}},
+{id:'fadd',g:5,ic:'➕',zh:'異分母分數加減',en:'Adding & subtracting fractions',gen(d){
+  const P=D(d,[[[2,4],[3,6],[2,6],[4,8],[5,10],[3,9]],[[2,3],[3,4],[2,5],[4,6],[3,5],[6,8]],[[2,3],[3,4],[4,6],[3,5],[2,5],[6,8]]]);
+  const pr=shuffle(pick(P)),mk=(b,wh)=>{let a=R(1,b-1);while(gcd(a,b)>1)a=R(1,b-1);return{w:wh,a,b}};
+  let t1=mk(pr[0],d===3?R(1,4):0),t2=mk(pr[1],d===3?R(1,3):0),add=Math.random()<.5;
+  const Lm=lcm(t1.b,t2.b),num=t=>(t.w*t.b+t.a)*(Lm/t.b);
+  if(!add&&num(t1)<num(t2))[t1,t2]=[t2,t1];
+  if(num(t1)===num(t2))add=true;
+  const n1=num(t1),n2=num(t2),n=add?n1+n2:n1-n2,show=t=>t.w?`${t.w} ${t.a}/${t.b}`:`${t.a}/${t.b}`,op=add?'+':'−';
+  const f=FC(n,Lm,[[t1.a+t2.a,t1.b+t2.b],[n+1,Lm],[n-1,Lm],[n,Lm*2],[n+Lm,Lm]]);
+  return{zh:'計一計（答案要化簡）',en:'Work it out (simplest form)',v:big(`${show(t1)} ${op} ${show(t2)} = ?`),c:f.c,a:f.a,
+    tip:[`通分母，分母變成 ${Lm}：${n1}/${Lm} ${op} ${n2}/${Lm} = ${F(n,Lm)}`,`Common denominator is ${Lm}: ${n1}/${Lm} ${op} ${n2}/${Lm} = ${F(n,Lm)}`]}}},
+{id:'fmul',g:5,ic:'✖️',zh:'分數乘法',en:'Multiplying fractions',gen(d){
+  const b=R(2,9);let a=R(1,b-1);while(gcd(a,b)>1)a=R(1,b-1);
+  if(d===1){const n=R(2,12),N=n*a,f=FC(N,b,[[N,n*b],[a,n*b],[n+a,b],[N+1,b]]);
+    return{zh:'計一計（答案要化簡）',en:'Work it out (simplest form)',v:big(`${n} × ${a}/${b} = ?`),c:f.c,a:f.a,tip:`${n} × ${a}/${b} = ${N}/${b} = ${F(N,b)}`}}
+  if(d===2){const e=R(2,9);let c=R(1,e-1);while(gcd(c,e)>1)c=R(1,e-1);const N=a*c,Dn=b*e,f=FC(N,Dn,[[a+c,b+e],[N,b+e],[a*e,b*c]]);
+    return{zh:'計一計（答案要化簡）',en:'Work it out (simplest form)',v:big(`${a}/${b} × ${c}/${e} = ?`),c:f.c,a:f.a,tip:[`分子乘分子，分母乘分母 = ${F(N,Dn)}`,`Top × top, bottom × bottom = ${F(N,Dn)}`]}}
+  const W=R(1,3),n=R(2,6),im=W*b+a,N=im*n,f=FC(N,b,[[W*n*b+a,b],[N+b,b],[N-1,b]]);
+  return{zh:'計一計（答案要化簡）',en:'Work it out (simplest form)',v:big(`${W} ${a}/${b} × ${n} = ?`),c:f.c,a:f.a,tip:`${W} ${a}/${b} = ${im}/${b}；${im}/${b} × ${n} = ${F(N,b)}`}}},
+{id:'dmul',g:5,ic:'🔢',zh:'小數乘除',en:'Decimal × and ÷',gen(d){
+  if(Math.random()<.6){let A=R(11,99),B=R(2,9),ans,sa,sb;if(A%10===0)A++;
+    if(d===1){ans=rd(A*B/10);sa=String(A/10);sb=String(B)}
+    else if(d===2){A=R(101,999);if(A%10===0)A++;ans=rd(A*B/100);sa=(A/100).toFixed(2);sb=String(B)}
+    else{B=R(11,99);if(B%10===0)B++;ans=rd(A*B/100);sa=String(A/10);sb=String(B/10)}
+    const st=d===1?0.1:0.01;
+    return{zh:'計一計',en:'Multiply',v:big(`${sa} × ${sb} = ?`),c:L(ans,[rd(ans*10),rd(ans/10),rd(ans+st*10)],0,st),a:ans,tip:[`先計 ${A} × ${B} = ${A*B}，再數小數位`,`Work out ${A} × ${B} = ${A*B}, then count the decimal places`]}}
+  const Q=d===3?R(101,999):R(11,99),sc=d===3?100:10,q=rd(Q/sc),b=R(2,9),a=rd(Q*b/sc);
+  return{zh:'計一計',en:'Divide',v:big(`${a} ÷ ${b} = ?`),c:L(q,[rd(q*10),rd(q/10),rd(q+1)],0,1/sc),a:q,tip:`${b} × ${q} = ${a}`}}},
+{id:'area5',g:5,ic:'📐',zh:'多邊形面積',en:'Area of shapes',gen(d){
+  const k=R(0,d===1?1:2),nm=[['平行四邊形','parallelogram'],['三角形','triangle'],['梯形','trapezium']][k];let b=R(4,16),h=R(3,12),t=0,A,form,wr;
+  if(k===0){A=b*h;form=`${b} × ${h} = ${A}`;wr=[b+h,2*(b+h),A+b]}
+  else if(k===1){if(b*h%2)b++;A=b*h/2;form=`${b} × ${h} ÷ 2 = ${A}`;wr=[b*h,b+h,A+h]}
+  else{t=R(2,b-2);if((t+b)*h%2)h++;A=(t+b)*h/2;form=`(${t} + ${b}) × ${h} ÷ 2 = ${A}`;wr=[(t+b)*h,t*h,b*h]}
+  if(d===3&&k<2&&Math.random()<.4)return{zh:`${nm[0]}的面積是 ${A} cm²，底是 ${b} cm，高是多少？`,en:`A ${nm[1]} has area ${A} cm² and base ${b} cm. What is its height?`,v:'',
+    c:L(h,[k?h/2:h*2,h+1,h-1],1).map(x=>x+' cm'),a:h+' cm',tip:k?`${A} × 2 ÷ ${b} = ${h}`:`${A} ÷ ${b} = ${h}`};
+  return{zh:`這個${nm[0]}的面積是多少？`,en:`What is the area of this ${nm[1]}?`,v:areaSVG(k,b,h,t),c:L(A,wr,1).map(x=>x+' cm²'),a:A+' cm²',tip:form+' cm²'}}},
+{id:'vol',g:5,ic:'🧊',zh:'體積',en:'Volume',gen(d){
+  if(d===3&&Math.random()<.4){
+    if(Math.random()<.5){const Q=R(11,99),ans=Q*100;return{zh:'換算單位',en:'Convert',v:big(`${Q/10} L = ? mL`),c:L(ans,[Q*10,Q*1000,ans+100],1),a:ans,tip:'1 L = 1000 mL'}}
+    const l=R(2,10),wd=R(2,10),h=R(2,10),B=l*wd,V=B*h;
+    return{zh:`長方體的體積是 ${V} cm³，底面積是 ${B} cm²，高是多少？`,en:`A cuboid has volume ${V} cm³ and base area ${B} cm². What is its height?`,v:'',c:L(h,[h+1,h-1,h*2],1).map(x=>x+' cm'),a:h+' cm',tip:`${V} ÷ ${B} = ${h}`}}
+  const cube=Math.random()<.3,l=R(2,D(d,[6,10,15])),wd=cube?l:R(2,D(d,[5,8,12])),h=cube?l:R(2,D(d,[5,8,12])),V=l*wd*h;
+  return{zh:`這個${cube?'正方體':'長方體'}的體積是多少？`,en:`What is the volume of this ${cube?'cube':'cuboid'}?`,v:cuboidSVG(l+' cm',wd+' cm',h+' cm'),
+    c:L(V,[l*wd,l+wd+h,V+l*wd,2*(l*wd+wd*h+l*h)],1).map(x=>x+' cm³'),a:V+' cm³',tip:`${l} × ${wd} × ${h} = ${V} cm³`}}},
+{id:'alg',g:5,ic:'🔤',zh:'簡易方程',en:'Simple equations',gen(d){
+  const x=R(2,D(d,[20,30,15])),k=d===1?R(0,1):d===2?R(0,2):pick([1,2,3,3]);let e,ans=x,wr,tip;
+  if(k===0){const a=R(2,30);e=`x + ${a} = ${x+a}`;wr=x+2*a;tip=`x = ${x+a} − ${a} = ${x}`}
+  else if(k===1){const a=R(2,20);ans=x+a;e=`x − ${a} = ${x}`;wr=Math.abs(x-a);tip=`x = ${x} + ${a} = ${ans}`}
+  else if(k===2){const a=R(2,9);e=`${a}x = ${a*x}`;wr=a*x-a;tip=`x = ${a*x} ÷ ${a} = ${x}`}
+  else{const a=R(2,9),b=R(1,20);e=`${a}x + ${b} = ${a*x+b}`;wr=Math.round((a*x+b)/a);tip=`${a}x = ${a*x+b} − ${b} = ${a*x}；x = ${a*x} ÷ ${a} = ${x}`}
+  return{zh:'解方程，x = ?',en:'Solve for x',v:big(e),c:L(ans,[wr,ans+1,ans-1,ans+2]),a:ans,tip}}},
+{id:'avg',g:5,ic:'📊',zh:'平均數',en:'Average',gen(d){
+  const n=D(d,[3,4,5]),m=R(10,D(d,[30,60,90]));let v,s;
+  do{v=[...Array(n-1)].map(()=>m+R(-8,8));s=v.reduce((p,q)=>p+q,0)}while(Math.abs(m*(n-1)-s)>8);
+  const last=m*n-s;
+  if(d===3&&Math.random()<.5)return{zh:`${n} 個數的平均數是 ${m}。其中 ${n-1} 個是 ${v.join('、')}，另一個是多少？`,en:`The average of ${n} numbers is ${m}. ${n-1} of them are ${v.join(', ')}. What is the other number?`,v:'',
+    c:L(last,[m,last+n,last+1,last-1],1),a:last,tip:`${m} × ${n} − ${s} = ${last}`};
+  const all=[...v,last];
+  return{zh:`求 ${all.join('、')} 的平均數`,en:`Find the average of ${all.join(', ')}`,v:'',c:L(m,[m+1,m-1,m*n,m+2],1),a:m,tip:`(${all.join(' + ')}) ÷ ${n} = ${m}`}}},
+{id:'pct',g:6,ic:'💯',zh:'百分數',en:'Percentages',gen(d){
+  const k=R(0,D(d,[2,3,4]));
+  if(k===0){const[n,dn]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[1,20],[3,20],[1,25],[1,50]]),p=n*100/dn;
+    return{zh:'化成百分數',en:'Write as a percentage',v:big(`${n}/${dn} = ?%`),c:L(p,[n*10,dn,100-p,p+5,p*2],1,5,100).map(x=>x+'%'),a:p+'%',tip:`${n}/${dn} = ${p}/100 = ${p}%`}}
+  if(k===1){const p=R(1,99),dec=rd(p/100);
+    if(Math.random()<.5)return{zh:'化成小數',en:'Write as a decimal',v:big(`${p}% = ?`),c:L(dec,[rd(p/10),p,rd(p/1000)],0,0.01),a:dec,tip:`${p}% = ${p}/100 = ${dec}`};
+    return{zh:'化成百分數',en:'Write as a percentage',v:big(`${dec} = ?%`),c:L(p,[rd(p/10),p*10,100-p],0,1).map(x=>x+'%'),a:p+'%',tip:`${dec} × 100% = ${p}%`}}
+  if(k===2){const p=pick([5,10,15,20,25,30,40,50,75]),N=R(1,10)*20,a=p*N/100;
+    return{zh:`${N} 的 ${p}% 是多少？`,en:`What is ${p}% of ${N}?`,v:'',c:L(a,[N-a,a*10,p,a+N/10],0),a,tip:`${N} × ${p}% = ${a}`}}
+  if(k===3){const p=pick([10,20,25,30,40,50]),P=R(2,15)*20,a=P*(100-p)/100,ZE={10:'九折',20:'八折',25:'七五折',30:'七折',40:'六折',50:'半價'};
+    return{zh:`一件 T 恤原價 $${P}，減價 ${p}%（${ZE[p]}），現售多少？`,en:`A T-shirt costs $${P}. It is ${p}% off. What is the new price?`,v:'',c:L(a,[P*p/100,P-p,a+10,a-10],1).map(x=>'$'+x),a:'$'+a,tip:`$${P} × (100% − ${p}%) = $${a}`}}
+  const p=pick([10,20,25,50]),A=R(1,10)*20,up=Math.random()<.5,B=up?A*(100+p)/100:A*(100-p)/100,ch=Math.abs(B-A);
+  return{zh:`由 ${A} ${up?'增加':'減少'}到 ${B}，${up?'增加':'減少'}了百分之幾？`,en:`From ${A} to ${B}. What is the percentage ${up?'increase':'decrease'}?`,v:'',c:L(p,[ch,p+5,p+10,p*2],1,5,100).map(x=>x+'%'),a:p+'%',tip:`${ch} ÷ ${A} × 100% = ${p}%`}}},
+{id:'circ',g:6,ic:'⭕',zh:'圓周',en:'Circumference',gen(d){
+  const k=R(0,D(d,[1,2,3])),n=R(2,d===1?10:20),pi='（π = 3.14）',pe=' (π = 3.14)',cm=x=>x+' cm';
+  if(k===0){const r=Math.random()<.5,ans=r?2*n:n;
+    return{zh:r?`半徑是 ${n} cm，直徑是多少？`:`直徑是 ${2*n} cm，半徑是多少？`,en:r?`The radius is ${n} cm. What is the diameter?`:`The diameter is ${2*n} cm. What is the radius?`,v:circleSVG(cm(r?n:2*n),r),c:L(ans,r?[n,4*n,n+2]:[2*n,4*n,n+2],1).map(cm),a:cm(ans),tip:r?`${n} × 2 = ${2*n} cm`:`${2*n} ÷ 2 = ${n} cm`}}
+  if(k===1){const C=rd(3.14*n);return{zh:`直徑是 ${n} cm，圓周是多少？${pi}`,en:`The diameter is ${n} cm. What is the circumference?${pe}`,v:circleSVG(cm(n),false),c:L(C,[rd(6.28*n),rd(1.57*n),rd(C+3.14),n*3],0,3.14).map(cm),a:cm(C),tip:`3.14 × ${n} = ${C} cm`}}
+  if(k===2){const C=rd(6.28*n);return{zh:`半徑是 ${n} cm，圓周是多少？${pi}`,en:`The radius is ${n} cm. What is the circumference?${pe}`,v:circleSVG(cm(n),true),c:L(C,[rd(3.14*n),rd(3.14*n*n),rd(C+6.28)],0,3.14).map(cm),a:cm(C),tip:`2 × 3.14 × ${n} = ${C} cm`}}
+  const C=rd(3.14*n);return{zh:`圓周是 ${C} cm，直徑是多少？${pi}`,en:`The circumference is ${C} cm. What is the diameter?${pe}`,v:'',c:L(n,[n*2,n+1,n-1],1).map(cm),a:cm(n),tip:`${C} ÷ 3.14 = ${n} cm`}}},
+{id:'spd',g:6,ic:'🚗',zh:'速率',en:'Speed',gen(d){
+  const V=pick([['汽車','A car',40,90],['巴士','A bus',30,60],['單車','A bike',10,20],['火車','A train',60,120]]),v=R(V[2],V[3]),t=R(2,D(d,[3,5,6])),s=v*t,k=R(0,D(d,[1,2,3]));
+  const kh=x=>x+' km/h',km=x=>x+' km',hr=x=>x+' '+w('小時','hours');
+  if(k===0)return{zh:`${V[0]}用 ${t} 小時行了 ${s} km，速率是多少？`,en:`${V[1]} travels ${s} km in ${t} hours. What is its speed?`,v:'',c:L(v,[s-t,s+t,v+10,v-5],1).map(kh),a:kh(v),tip:[`速率 = 距離 ÷ 時間 = ${s} ÷ ${t} = ${v} km/h`,`Speed = distance ÷ time = ${s} ÷ ${t} = ${v} km/h`]};
+  if(k===1)return{zh:`${V[0]}的速率是 ${v} km/h，${t} 小時可以行多遠？`,en:`${V[1]} travels at ${v} km/h. How far does it go in ${t} hours?`,v:'',c:L(s,[v+t,s+v,s-v],1).map(km),a:km(s),tip:[`距離 = 速率 × 時間 = ${v} × ${t} = ${s} km`,`Distance = speed × time = ${v} × ${t} = ${s} km`]};
+  if(k===2)return{zh:`${V[0]}的速率是 ${v} km/h，行 ${s} km 要多少小時？`,en:`${V[1]} travels at ${v} km/h. How many hours to go ${s} km?`,v:'',c:L(t,[t+1,t-1,t+2],1).map(hr),a:hr(t),tip:[`時間 = 距離 ÷ 速率 = ${s} ÷ ${v} = ${t} 小時`,`Time = distance ÷ speed = ${s} ÷ ${v} = ${t} hours`]};
+  const h=R(5,40);return{zh:`${V[0]}用 30 分鐘行了 ${h} km，速率是多少 km/h？`,en:`${V[1]} travels ${h} km in 30 minutes. What is its speed in km/h?`,v:'',c:L(h*2,[h,h*30,h+30],1).map(kh),a:kh(h*2),tip:[`30 分鐘 = 0.5 小時；${h} ÷ 0.5 = ${h*2} km/h`,`30 min = 0.5 hours; ${h} ÷ 0.5 = ${h*2} km/h`]}}},
+{id:'irr',g:6,ic:'🪨',zh:'不規則立體體積',en:'Volume by displacement',gen(d){
+  if(d===3&&Math.random()<.35){const Q=R(11,99);
+    if(Math.random()<.5)return{zh:'換算單位',en:'Convert',v:big(`${Q/10} L = ? cm³`),c:L(Q*100,[Q*10,Q*1000,Q],1),a:Q*100,tip:'1 L = 1000 mL = 1000 cm³'};
+    return{zh:'換算單位',en:'Convert',v:big(`${Q*10} cm³ = ? mL`),c:L(Q*10,[Q,Q*100,Q*1000],1),a:Q*10,tip:'1 cm³ = 1 mL'}}
+  const l=R(5,D(d,[10,15,20])),wd=R(4,D(d,[8,12,15])),h1=R(3,10),r=R(2,d===1?4:8),h2=h1+r,B=l*wd,V=B*r,ml=d===3&&Math.random()<.5,u=ml?' mL':' cm³';
+  if(d===1)return{zh:`容器的底面積是 ${B} cm²。放入石頭後，水位上升了 ${r} cm。石頭的體積是多少？`,en:`The tank's base area is ${B} cm². A stone makes the water rise by ${r} cm. What is the stone's volume?`,v:tankSVG(h1,h2),c:L(V,[B+r,V*2,B*h2],1).map(x=>x+' cm³'),a:V+' cm³',tip:`${B} × ${r} = ${V} cm³`};
+  return{zh:`容器長 ${l} cm、闊 ${wd} cm。放入石頭後，水位由 ${h1} cm 升至 ${h2} cm。石頭的體積是多少${ml?' mL':''}？`,en:`A tank is ${l} cm long and ${wd} cm wide. A stone makes the water rise from ${h1} cm to ${h2} cm. What is the stone's volume${ml?' in mL':''}?`,
+    v:tankSVG(h1,h2),c:L(V,[B*h2,B*h1,l+wd+r,V+B],1).map(x=>x+u),a:V+u,tip:`${l} × ${wd} × (${h2} − ${h1}) = ${V}${u}${ml?' (1 cm³ = 1 mL)':''}`}}},
+{id:'eq6',g:6,ic:'⚖️',zh:'方程',en:'Equations',gen(d){
+  const x=R(2,D(d,[12,15,20])),a=R(2,9),k=R(0,D(d,[1,2,3]));let e,ans=x,wr,tip;
+  if(k===0){const b=R(1,Math.min(20,a*x-1)),c=a*x-b;e=`${a}x − ${b} = ${c}`;wr=Math.round((c-b)/a);tip=`${a}x = ${c} + ${b} = ${a*x}；x = ${a*x} ÷ ${a} = ${x}`}
+  else if(k===1){const q=R(2,12),b=R(1,20);ans=a*q;e=`x ÷ ${a} + ${b} = ${q+b}`;wr=q;tip=`x ÷ ${a} = ${q+b} − ${b} = ${q}；x = ${q} × ${a} = ${ans}`}
+  else if(k===2){const b=R(1,10);e=`${a}(x + ${b}) = ${a*(x+b)}`;wr=x+b;tip=`x + ${b} = ${a*(x+b)} ÷ ${a} = ${x+b}；x = ${x+b} − ${b} = ${x}`}
+  else{const b=R(2,8);e=`${a}x + ${b}x = ${(a+b)*x}`;wr=(a+b)*x-a-b;tip=`${a+b}x = ${(a+b)*x}；x = ${(a+b)*x} ÷ ${a+b} = ${x}`}
+  return{zh:'解方程，x = ?',en:'Solve for x',v:big(e),c:L(ans,[wr,ans+1,ans-1,ans+2],1),a:ans,tip}}},
+{id:'pie',g:6,ic:'🥧',zh:'圓形圖',en:'Pie charts',gen(d){
+  const S0=pick([[['🍎','蘋果','apples'],['🍌','香蕉','bananas'],['🍇','提子','grapes'],['🍊','橙','oranges']],[['⚽','足球','football'],['🏀','籃球','basketball'],['🏊','游泳','swimming'],['🏸','羽毛球','badminton']],[['🐶','狗','dogs'],['🐱','貓','cats'],['🐰','兔','rabbits'],['🐟','魚','fish']]]);
+  const ps=shuffle(pick([[40,25,20,15],[50,25,15,10],[35,30,20,15],[45,25,20,10],[40,30,20,10],[55,20,15,10]])),it=S0.map((x,i)=>({e:x[0],zh:x[1],en:x[2],p:ps[i]}));
+  const N=pick([20,40,60,80,100,200]),k=R(0,D(d,[1,2,3])),j=R(0,3),o=it[j],nm=x=>x.e+' '+w(x.zh,x.en),leg=`<div class="qen">${it.map(nm).join('　')}</div>`;
+  if(k===0){const mn=Math.random()<.5,t=it.reduce((a,b)=>(mn?b.p<a.p:b.p>a.p)?b:a);
+    return{zh:`最${mn?'少':'多'}人喜歡哪一種？`,en:`Which is the ${mn?'least':'most'} popular?`,v:pieSVG(it,-1)+leg,c:shuffle(it.map(nm)),a:nm(t),tip:[`${t.zh}佔 ${t.p}%`,`${t.en}: ${t.p}%`]}}
+  if(k===1)return{zh:'? 代表百分之幾？',en:'What percentage is the ? part?',v:pieSVG(it,j)+leg,c:L(o.p,[100-o.p,o.p+5,o.p-5,o.p+10],5,5,95).map(x=>x+'%'),a:o.p+'%',tip:`100% − ${it.filter(x=>x!==o).map(x=>x.p+'%').join(' − ')} = ${o.p}%`};
+  if(k===2){const n=o.p*N/100;return{zh:`共有 ${N} 個學生，喜歡${o.zh}的有多少人？`,en:`There are ${N} students. How many like ${o.en}?`,v:pieSVG(it,-1)+leg,c:L(n,[o.p,N-n,n*2,n+5],1),a:n,tip:`${N} × ${o.p}% = ${n}`}}
+  const b=it[(j+1)%4],A=o.p>b.p?o:b,B=A===o?b:o,df=(A.p-B.p)*N/100;
+  return{zh:`共有 ${N} 個學生，喜歡${A.zh}的比喜歡${B.zh}的多多少人？`,en:`There are ${N} students. How many more like ${A.en} than ${B.en}?`,v:pieSVG(it,-1)+leg,c:L(df,[A.p-B.p,A.p*N/100,df+5],1),a:df,tip:`(${A.p}% − ${B.p}%) × ${N} = ${df}`}}},
+{id:'fdiv',g:6,ic:'➗',zh:'分數除法',en:'Dividing fractions',gen(d){
+  const fr=m=>{const b=R(2,m);let a=R(1,b-1);while(gcd(a,b)>1)a=R(1,b-1);return[a,b]};
+  const[a,b]=fr(9),T=(N,Dn,wr,s)=>{const f=FC(N,Dn,wr);return{zh:'計一計（答案要化簡）',en:'Work it out (simplest form)',v:big(s+' = ?'),c:f.c,a:f.a,tip:[`除以一個數 = 乘以它的倒數 → ${F(N,Dn)}`,`Dividing = multiplying by the reciprocal → ${F(N,Dn)}`]}};
+  if(d===1){const n=R(2,6);return T(a,b*n,[[a*n,b],[a,b+n],[a*b,n]],`${a}/${b} ÷ ${n}`)}
+  if(d===2){if(Math.random()<.5){const n=R(2,8);return T(n*b,a,[[n*a,b],[a,n*b],[n+b,a]],`${n} ÷ ${a}/${b}`)}
+    const[c,e]=fr(9);return T(a*e,b*c,[[a*c,b*e],[b*c,a*e],[a+e,b+c]],`${a}/${b} ÷ ${c}/${e}`)}
+  const W=R(1,3),[c,e]=fr(8),im=W*b+a;return T(im*e,b*c,[[im*c,b*e],[W*e+a,b*c],[im*e+1,b*c]],`${W} ${a}/${b} ÷ ${c}/${e}`)}},
+];
+
+// ========== P1–P3 題目 ==========
+const JE=['🍎','⭐','🐟','🎈','🍓','🚗','🐥','🍪'];
+const jT=(h,m)=>h+':'+String(m).padStart(2,'0');
+const j24=(h,m)=>String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+const jMin=x=>x+' '+w('分鐘','min');
+function jRow(e,n){let s='';for(let i=0;i<n;i++)s+=e+((i+1)%10===0?'<br>':(i+1)%5===0?' ':'');return `<div style="font-size:32px;line-height:1.5">${s}</div>`}
+function jGroups(e,g,n){return `<div style="font-size:30px;line-height:1.5">${Array(g).fill(e.repeat(n)).join('<br>')}</div>`}
+function jClock(h,m){
+  const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180;
+  let s='<svg viewBox="0 0 200 200" class="shape"><circle cx="100" cy="100" r="88" fill="#fff" stroke="#2d2357" stroke-width="5"/>';
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${100+70*Math.sin(a)}" y="${107-70*Math.cos(a)}" text-anchor="middle" font-size="18" font-weight="bold">${i}</text>`}
+  s+=`<line x1="100" y1="100" x2="${100+42*Math.sin(ha)}" y2="${100-42*Math.cos(ha)}" stroke="#e74c3c" stroke-width="8" stroke-linecap="round"/>`;
+  s+=`<line x1="100" y1="100" x2="${100+64*Math.sin(ma)}" y2="${100-64*Math.cos(ma)}" stroke="#1f6fb2" stroke-width="5" stroke-linecap="round"/>`;
+  return s+'<circle cx="100" cy="100" r="6" fill="#2d2357"/></svg>';
+}
+function jMoney(list){return '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0">'+list.map(v=>v>=20
+  ?`<span style="background:${v===20?'#4fb3ff':'#6ee7a0'};border-radius:8px;padding:14px 18px;font-size:22px;font-weight:900;border:3px solid #2d2357">$${v}</span>`
+  :`<span style="width:64px;height:64px;border-radius:50%;background:${v===10?'#ffd23f':'#d9d9d9'};display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;border:3px solid #2d2357">$${v}</span>`).join('')+'</div>'}
+function jShape(i){const st='fill="#ffe08a" stroke="#2d2357" stroke-width="4"';return '<svg viewBox="0 0 220 180" class="fig">'+[`<polygon points="110,20 200,160 20,160" ${st}/>`,`<rect x="45" y="25" width="130" height="130" ${st}/>`,`<rect x="15" y="45" width="190" height="95" ${st}/>`,`<circle cx="110" cy="90" r="70" ${st}/>`][i]+'</svg>'}
+function jPoly(n){const p=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;p.push((100+75*Math.cos(a)).toFixed(1)+','+(105+75*Math.sin(a)).toFixed(1))}return `<svg viewBox="0 0 200 200" class="shape"><polygon points="${p.join(' ')}" fill="#ffe08a" stroke="#2d2357" stroke-width="4"/></svg>`}
+function jAng(deg){const a=deg*Math.PI/180,x=120+100*Math.cos(a),y=150-100*Math.sin(a),ax=120+30*Math.cos(a),ay=150-30*Math.sin(a);
+  return `<svg viewBox="0 0 240 170" class="fig"><line x1="120" y1="150" x2="230" y2="150" stroke="#2d2357" stroke-width="5" stroke-linecap="round"/><line x1="120" y1="150" x2="${x}" y2="${y}" stroke="#2d2357" stroke-width="5" stroke-linecap="round"/>`+(deg===90?'<rect x="120" y="128" width="22" height="22" fill="none" stroke="#e74c3c" stroke-width="3"/>':`<path d="M150 150 A30 30 0 0 0 ${ax} ${ay}" fill="none" stroke="#e74c3c" stroke-width="3"/>`)+'</svg>'}
+function jBar(n,k){let s='<svg viewBox="0 0 300 100" class="fig">';const wd=260/n;for(let i=0;i<n;i++)s+=`<rect x="${20+i*wd}" y="20" width="${wd}" height="60" fill="${i<k?'#ff8fb1':'#fff'}" stroke="#2d2357" stroke-width="3"/>`;return s+'</svg>'}
+
+const JUNIOR=[
+{id:'cnt1',g:1,ic:'🍎',zh:'數一數',en:'Counting',gen(d){const e=pick(JE),n=R(...D(d,[[3,10],[8,20],[15,30]]));return{zh:`有多少個 ${e}？`,en:`How many ${e} are there?`,v:jRow(e,n),c:L(n,[n+1,n-1,n+2,n+5],1),a:n,tip:[`5 個一組數：一共 ${n} 個`,`Count in groups of 5: ${n} altogether`]}}},
+{id:'as1',g:1,ic:'➕',zh:'加法和減法',en:'Add & subtract',gen(d){const mx=d===1?10:20,a=R(1,mx-1),b=R(1,mx-a),s=a+b,e=pick(JE),add=Math.random()<.5;if(d===3&&Math.random()<.5)return{zh:'? 是什麼數？',en:'Find the missing number',v:big(add?`${a} + ? = ${s}`:`${s} − ? = ${a}`),c:L(b,[s,a,b+1,b-1],0),a:b,tip:`${s} − ${a} = ${b}`};if(add)return{zh:'計一計',en:'Add',v:(d===1?jRow(e,a)+'<div style="font-size:26px">➕</div>'+jRow(e,b):'')+big(`${a} + ${b} = ?`),c:L(s,[s+1,s-1,s+2],0),a:s,tip:`${a} + ${b} = ${s}`};return{zh:'計一計',en:'Subtract',v:big(`${s} − ${b} = ?`),c:L(a,[a+1,a-1,s],0),a:a,tip:[`${a} + ${b} = ${s}，所以 ${s} − ${b} = ${a}`,`${a} + ${b} = ${s}, so ${s} − ${b} = ${a}`]}}},
+{id:'ord1',g:1,ic:'🔢',zh:'數的大小和次序',en:'Number order',gen(d){const mx=D(d,[20,50,100]),k=R(0,2);if(k===0){const s=new Set();while(s.size<4)s.add(R(1,mx));const arr=[...s],bg=Math.random()<.5,ans=bg?Math.max(...arr):Math.min(...arr);return{zh:`哪一個數最${bg?'大':'小'}？`,en:`Which number is the ${bg?'biggest':'smallest'}?`,v:'',c:shuffle(arr),a:ans,tip:['先比十位，再比個位','Compare the tens first, then the ones']}}const n=R(2,mx-2),aft=k===1,ans=aft?n+1:n-1;return{zh:`${n} ${aft?'後面':'前面'}的一個數是？`,en:`What number comes just ${aft?'after':'before'} ${n}?`,v:'',c:L(ans,[aft?n-1:n+1,n+10,n-10,n],0),a:ans,tip:`${n-1}, ${n}, ${n+1}`}}},
+{id:'sh1',g:1,ic:'🔺',zh:'圖形',en:'Shapes',gen(d){const S2=[['三角形','Triangle'],['正方形','Square'],['長方形','Rectangle'],['圓形','Circle']],S3=[['🎲','正方體','Cube'],['📦','長方體','Cuboid'],['🥫','圓柱','Cylinder'],['⚽','球體','Sphere']];if(d>1&&Math.random()<.5){const i=R(0,3),nm=x=>w(x[1],x[2]);return{zh:'這個物件像什麼立體？',en:'What 3D shape is this like?',v:`<div class="flag">${S3[i][0]}</div>`,c:shuffle(S3.map(nm)),a:nm(S3[i]),tip:[`${S3[i][0]} 像${S3[i][1]}`,`${S3[i][0]} is like a ${S3[i][2].toLowerCase()}`]}}const i=R(0,3),nm=x=>w(x[0],x[1]);return{zh:'這是什麼圖形？',en:'What is this shape?',v:jShape(i),c:shuffle(S2.map(nm)),a:nm(S2[i]),tip:['三角形有 3 條邊；正方形 4 條邊一樣長；長方形有 2 條長邊、2 條短邊；圓形沒有角','Triangle: 3 sides. Square: 4 equal sides. Rectangle: 2 long and 2 short sides. Circle: no corners']}}},
+{id:'tm1',g:1,ic:'🕐',zh:'認識時間',en:'Telling the time',gen(d){const h=R(1,12),m=d===1?0:d===2?pick([0,30]):pick([0,15,30,45]),alt=m===0?30:0;return{zh:'時鐘顯示幾點？',en:'What time does the clock show?',v:jClock(h,m),c:shuffle([jT(h,m),jT(h%12+1,m),jT((h+10)%12+1,m),jT(h,alt)]),a:jT(h,m),tip:['短針（紅色）指時，長針（藍色）指分','The short red hand shows the hour. The long blue hand shows the minutes']}}},
+{id:'mo1',g:1,ic:'💰',zh:'認識錢幣',en:'Money',gen(d){const pool=D(d,[[1,2,5],[1,2,5,10],[1,2,5,10,20]]),n=R(2,d+2),list=[...Array(n)].map(()=>pick(pool)).sort((a,b)=>b-a),t=list.reduce((a,b)=>a+b,0);return{zh:'一共有多少錢？',en:'How much money is there altogether?',v:jMoney(list),c:L(t,[t+1,t-1,t+2,t+5,t-5],1).map(x=>'$'+x),a:'$'+t,tip:list.map(x=>'$'+x).join(' + ')+' = $'+t}}},
+{id:'pv2',g:2,ic:'💯',zh:'三位數',en:'3-digit numbers',gen(d){const n=R(100,999),hu=Math.floor(n/100),te=Math.floor(n/10)%10,on=n%10,k=R(0,d===1?1:2);if(k===0){const p=R(0,2),dg=[hu,te,on][p],PZ=['百位','十位','個位'],PE=['hundreds','tens','ones'];return{zh:`${n} 的${PZ[p]}數字是什麼？`,en:`Which digit is in the ${PE[p]} place of ${n}?`,v:big(n),c:L(dg,[hu,te,on],0,1,9),a:dg,tip:[`${n} = ${hu} 個百、${te} 個十、${on} 個一`,`${n} = ${hu} hundreds, ${te} tens, ${on} ones`]}}if(k===1)return{zh:`${hu} 個百、${te} 個十和 ${on} 個一是多少？`,en:`${hu} hundreds, ${te} tens and ${on} ones make what number?`,v:'',c:L(n,[on*100+te*10+hu,hu*100+on*10+te,n+10,n+100],100,1,999),a:n,tip:`${hu*100} + ${te*10} + ${on} = ${n}`};const s=new Set([n]);while(s.size<4)s.add(R(Math.max(100,n-60),Math.min(999,n+60)));const arr=[...s],mx=Math.random()<.5,ans=mx?Math.max(...arr):Math.min(...arr);return{zh:`哪一個數最${mx?'大':'小'}？`,en:`Which number is the ${mx?'biggest':'smallest'}?`,v:'',c:shuffle(arr),a:ans,tip:['先比百位，再比十位，後比個位','Compare hundreds, then tens, then ones']}}},
+{id:'as2',g:2,ic:'➕',zh:'加法和減法',en:'Add & subtract',gen(d){let a,b;if(d===1){a=R(10,89);b=R(10,99-a)}else if(d===2){a=R(100,800);b=R(10,99)}else{a=R(100,599);b=R(100,399)}const s=a+b;if(Math.random()<.5)return{zh:'計一計',en:'Add',v:big(`${a} + ${b} = ?`),c:L(s,[s+10,s-10,s+1,s-1,s+100],0),a:s,tip:[`由個位開始加，滿十要進位 → ${s}`,`Start with the ones and carry when you reach 10 → ${s}`]};return{zh:'計一計',en:'Subtract',v:big(`${s} − ${b} = ?`),c:L(a,[a+10,a-10,a+1,a-1,a+100],0),a:a,tip:[`驗算：${a} + ${b} = ${s}`,`Check: ${a} + ${b} = ${s}`]}}},
+{id:'mul2',g:2,ic:'✖️',zh:'乘法',en:'Multiplication',gen(d){const a=pick(D(d,[[2,5,10],[2,3,4,5,10],[3,4,6,7,8,9]])),b=R(2,d===1?5:9),p=a*b,wr=[p+a,p-a,a+b,p+1];if(d===1)return{zh:`有 ${b} 組，每組 ${a} 個，一共有多少個？`,en:`There are ${b} groups of ${a}. How many altogether?`,v:jGroups(pick(JE),b,a),c:L(p,wr,1),a:p,tip:`${a} × ${b} = ${p}`};if(d===3&&Math.random()<.5)return{zh:'? 是什麼數？',en:'Find the missing number',v:big(`${a} × ? = ${p}`),c:L(b,[b+1,b-1,b+2,a],1),a:b,tip:`${a} × ${b} = ${p}`};return{zh:'計一計',en:'Multiply',v:big(`${a} × ${b} = ?`),c:L(p,wr,1),a:p,tip:`${a} × ${b} = ${p}`}}},
+{id:'len2',g:2,ic:'📏',zh:'長度',en:'Length',gen(d){const k=R(0,d===1?1:2);if(k===0){const it=pick([['鉛筆長約 15','A pencil is about 15','long','cm'],['課室的門高約 2','A classroom door is about 2','tall','m'],['橡皮擦長約 4','An eraser is about 4','long','cm'],['籃球場長約 28','A basketball court is about 28','long','m'],['巴士長約 12','A bus is about 12','long','m'],['匙羹長約 14','A spoon is about 14','long','cm']]);return{zh:`${it[0]} ___`,en:`${it[1]} ___ ${it[2]}`,v:'',c:['cm','m'],a:it[3],tip:['1 m = 100 cm。短的東西用 cm，長的東西用 m','1 m = 100 cm. Use cm for short things and m for long things']}}const m=R(1,9);if(k===1)return{zh:'換算單位',en:'Convert',v:big(`${m} m = ? cm`),c:L(m*100,[m*10,m*1000,m],1),a:m*100,tip:'1 m = 100 cm'};const c=R(1,99),t=m*100+c;return{zh:'換算單位',en:'Convert',v:big(`${m} m ${c} cm = ? cm`),c:L(t,[m+c,m*10+c,m*1000+c,t+100],1),a:t,tip:`${m*100} + ${c} = ${t} cm`}}},
+{id:'tm2',g:2,ic:'⏰',zh:'時間',en:'Time',gen(d){const h=R(1,12);if(d===3&&Math.random()<.5){const dm=pick([10,15,20,25,30]),m=R(0,(55-dm)/5)*5,m2=m+dm;return{zh:`由 ${jT(h,m)} 到 ${jT(h,m2)}，經過了多少分鐘？`,en:`How many minutes is it from ${jT(h,m)} to ${jT(h,m2)}?`,v:jClock(h,m),c:L(dm,[dm+5,dm-5,dm+10,m2],5,5,60).map(jMin),a:jMin(dm),tip:`${m2} − ${m} = ${dm}`}}const m=d===1?pick([0,15,30,45]):R(0,11)*5;return{zh:'時鐘顯示幾點幾分？',en:'What time does the clock show?',v:jClock(h,m),c:shuffle([jT(h,m),jT(h%12+1,m),jT((h+10)%12+1,m),jT(h,(m+15)%60)]),a:jT(h,m),tip:['短針指時；長針每走一個數字是 5 分鐘','Short hand = hour. For the long hand, each number is 5 minutes']}}},
+{id:'sh2',g:2,ic:'🔷',zh:'多邊形',en:'Polygons',gen(d){const NM=[[3,'三角形','Triangle'],[4,'四邊形','Quadrilateral'],[5,'五邊形','Pentagon'],[6,'六邊形','Hexagon']],x=NM[R(0,d===1?2:3)],nm=y=>w(y[1],y[2]);if(Math.random()<.5)return{zh:'這個圖形有幾條邊？',en:'How many sides does this shape have?',v:jPoly(x[0]),c:shuffle([3,4,5,6]),a:x[0],tip:[`數一數：${x[0]} 條邊`,`Count them: ${x[0]} sides`]};return{zh:'這是什麼圖形？',en:'What is this shape?',v:jPoly(x[0]),c:shuffle(NM.map(nm)),a:nm(x),tip:[`有 ${x[0]} 條邊和 ${x[0]} 個角`,`It has ${x[0]} sides and ${x[0]} corners`]}}},
+{id:'mo2',g:2,ic:'🛒',zh:'買東西',en:'Shopping',gen(d){const it=pick([['📕','一本書','A book'],['🧃','一盒果汁','A juice box'],['🧸','一隻公仔','A teddy bear'],['✏️','一枝鉛筆','A pencil'],['🍦','一個雪糕','An ice cream']]);if(d>1&&Math.random()<.4){const q=R(2,5),u=R(2,9),t=q*u;return{zh:`${it[0]} 每件 $${u}，買 ${q} 件要多少錢？`,en:`${it[0]} costs $${u} each. How much do ${q} cost?`,v:'',c:L(t,[q+u,t+u,t-u],1).map(x=>'$'+x),a:'$'+t,tip:`$${u} × ${q} = $${t}`}}const pay=D(d,[10,20,50]),p=R(Math.ceil(pay/3),pay-1),ch=pay-p;return{zh:`${it[1]}賣 $${p} ${it[0]}，付 $${pay}，找回多少錢？`,en:`${it[2]} costs $${p} ${it[0]}. You pay $${pay}. How much change do you get?`,v:jMoney([pay]),c:L(ch,[p,ch+1,ch-1,ch+10],1).map(x=>'$'+x),a:'$'+ch,tip:`$${pay} − $${p} = $${ch}`}}},
+{id:'pv3',g:3,ic:'🔢',zh:'四位數',en:'4-digit numbers',gen(d){const n=R(1000,9999),dg=String(n).split('').map(Number),k=R(0,d===1?1:2);if(k===0){const p=R(0,3),PZ=['千位','百位','十位','個位'],PE=['thousands','hundreds','tens','ones'];return{zh:`${n} 的${PZ[p]}數字是什麼？`,en:`Which digit is in the ${PE[p]} place of ${n}?`,v:big(n),c:L(dg[p],dg,0,1,9),a:dg[p],tip:[`${n} = ${dg[0]} 個千、${dg[1]} 個百、${dg[2]} 個十、${dg[3]} 個一`,`${n} = ${dg[0]} thousands, ${dg[1]} hundreds, ${dg[2]} tens, ${dg[3]} ones`]}}if(k===1){const s=new Set([n]);while(s.size<4)s.add(R(Math.max(1000,n-500),Math.min(9999,n+500)));const arr=[...s],mx=Math.random()<.5,ans=mx?Math.max(...arr):Math.min(...arr);return{zh:`哪一個數最${mx?'大':'小'}？`,en:`Which number is the ${mx?'biggest':'smallest'}?`,v:'',c:shuffle(arr),a:ans,tip:['由千位開始比較','Start comparing from the thousands']}}const X=pick([10,100,1000]),up=n-X<1000?true:n+X>9999?false:Math.random()<.5,ans=up?n+X:n-X;return{zh:`比 ${n} ${up?'大':'小'} ${X} 的數是？`,en:`What is ${X} ${up?'more':'less'} than ${n}?`,v:'',c:L(ans,[up?n+X/10:n-X/10,up?n+X*10:n-X*10,up?n-X:n+X],0,X),a:ans,tip:`${n} ${up?'+':'−'} ${X} = ${ans}`}}},
+{id:'md3',g:3,ic:'✖️',zh:'乘法和除法',en:'Multiply & divide',gen(d){const k=R(0,d===1?1:2),b=R(2,9);if(k===0){const a=R(...D(d,[[11,30],[11,99],[101,999]])),p=a*b;return{zh:'計一計',en:'Multiply',v:big(`${a} × ${b} = ?`),c:L(p,[p+10,p-10,p+b,p+a],1),a:p,tip:`${a} × ${b} = ${p}`}}const q=R(...D(d,[[2,9],[11,30],[11,99]]));if(k===1)return{zh:'計一計',en:'Divide',v:big(`${q*b} ÷ ${b} = ?`),c:L(q,[q+1,q-1,q+10,b],1),a:q,tip:`${b} × ${q} = ${q*b}`};const r=R(1,b-1),a=b*q+r,F2=(x,y)=>`${x} ${S.lang==='en'?'R':'餘'} ${y}`;return{zh:'計一計',en:'Divide',v:big(`${a} ÷ ${b} = ?`),c:shuffle([[q,r],[q+1,r],[q-1,r],[q,r===1?2:r-1]].map(x=>F2(...x))),a:F2(q,r),tip:[`${b} × ${q} = ${b*q}，${a} − ${b*q} = ${r}（餘數要比 ${b} 小）`,`${b} × ${q} = ${b*q}, ${a} − ${b*q} = ${r} (the remainder must be less than ${b})`]}}},
+{id:'fr3',g:3,ic:'🍫',zh:'分數',en:'Fractions',gen(d){if(d===3&&Math.random()<.4){const b=R(4,10),x=R(1,b-1);let y=R(1,b-1);if(y===x)y=x===1?2:x-1;const A=`${x}/${b}`,B=`${y}/${b}`;return{zh:'哪一個分數較大？',en:'Which fraction is bigger?',v:'',c:shuffle([A,B]),a:x>y?A:B,tip:['分母一樣，分子大的分數較大','Same denominator: the bigger numerator is bigger']}}const n=R(2,D(d,[4,8,10])),k=R(1,n-1),s=new Set([`${k}/${n}`,`${n-k}/${n}`,`${k}/${n+1}`,`${n}/${k}`]);return{zh:'塗了顏色的部分是全條的幾分之幾？',en:'What fraction of the bar is coloured?',v:jBar(n,k),c:shuffle([...s]),a:`${k}/${n}`,tip:[`全條平均分成 ${n} 份，塗了 ${k} 份 → ${k}/${n}`,`${n} equal parts, ${k} coloured → ${k}/${n}`]}}},
+{id:'wt3',g:3,ic:'⚖️',zh:'重量',en:'Weight',gen(d){const k=R(0,d===1?1:2);if(k===0){const it=pick([['一個蘋果約重 200','An apple weighs about 200','g'],['一包米約重 5','A bag of rice weighs about 5','kg'],['一枝鉛筆約重 5','A pencil weighs about 5','g'],['一個小學生約重 30','A primary student weighs about 30','kg'],['一隻雞蛋約重 50','An egg weighs about 50','g'],['一個西瓜約重 4','A watermelon weighs about 4','kg']]);return{zh:`${it[0]} ___`,en:`${it[1]} ___`,v:'',c:['g','kg'],a:it[2],tip:['1 kg = 1000 g。輕的東西用 g，重的東西用 kg','1 kg = 1000 g. Use g for light things and kg for heavy things']}}const kg=R(1,9);if(k===1)return{zh:'換算單位',en:'Convert',v:big(`${kg} kg = ? g`),c:L(kg*1000,[kg*100,kg*10,kg*10000],1),a:kg*1000,tip:'1 kg = 1000 g'};const g=R(1,99)*10,t=kg*1000+g;return{zh:'換算單位',en:'Convert',v:big(`${kg} kg ${g} g = ? g`),c:L(t,[kg*100+g,kg+g,t+1000,kg*10000+g],1),a:t,tip:`${kg*1000} + ${g} = ${t} g`}}},
+{id:'tm3',g:3,ic:'🕒',zh:'24 小時報時',en:'24-hour time',gen(d){if(d===3&&Math.random()<.5){const h=R(8,15),m=pick([0,15,30,45]),du=R(2,4),E=j24(h+du,m);return{zh:`電影在 ${j24(h,m)} 開始，播放 ${du} 小時，幾點完？`,en:`A film starts at ${j24(h,m)} and lasts ${du} hours. When does it end?`,v:'',c:shuffle([E,j24(h+du-1,m),j24(h+du+1,m),j24(h+du,(m+30)%60)]),a:E,tip:[`${j24(h,m)} 加 ${du} 小時 = ${E}`,`${j24(h,m)} + ${du} hours = ${E}`]}}const h=R(1,11),m=d===1?0:R(0,11)*5,pm=Math.random()<.6,H=pm?h+12:h;return{zh:`${pm?'下午':'上午'} ${jT(h,m)} 用 24 小時報時制是？`,en:`What is ${jT(h,m)} ${pm?'p.m.':'a.m.'} in 24-hour time?`,v:jClock(h,m),c:shuffle([j24(H,m),j24(pm?h:h+12,m),j24((H+1)%24,m),j24((H+23)%24,m)]),a:j24(H,m),tip:[pm?`下午的時間要加 12：${h} + 12 = ${H}`:'上午的時間不用加 12',pm?`For p.m. times, add 12: ${h} + 12 = ${H}`:'For a.m. times, do not add 12']}}},
+{id:'ang3',g:3,ic:'📐',zh:'角',en:'Angles',gen(d){const t=R(0,2),deg=[pick([30,40,50,60,70]),90,pick([110,120,135,150])][t],NM=[['銳角','Acute angle'],['直角','Right angle'],['鈍角','Obtuse angle']];return{zh:'這是什麼角？',en:'What kind of angle is this?',v:jAng(deg),c:shuffle(NM.map(x=>w(x[0],x[1]))),a:w(NM[t][0],NM[t][1]),tip:['比直角小是銳角，比直角大是鈍角','Smaller than a right angle = acute. Bigger than a right angle = obtuse']}}},
+{id:'wp3',g:3,ic:'📝',zh:'應用題',en:'Word problems',gen(d){const k=R(0,d===1?1:3),a=R(3,9),b=R(2,9),p=a*b;if(k===0)return{zh:`每盒有 ${a} 隻蛋，${b} 盒共有多少隻蛋？`,en:`Each box has ${a} eggs. How many eggs are in ${b} boxes?`,v:'',c:L(p,[a+b,p+a,p-b],1),a:p,tip:`${a} × ${b} = ${p}`};if(k===1)return{zh:`${p} 粒糖平均分給 ${b} 個小朋友，每人有多少粒？`,en:`${p} sweets are shared equally among ${b} children. How many does each child get?`,v:'',c:L(a,[p-b,a+1,a-1,b],1),a:a,tip:`${p} ÷ ${b} = ${a}`};if(k===2){const X=p+R(1,6)*5,r=X-p;return{zh:`小明有 $${X}，買了 ${b} 枝筆，每枝 $${a}，還剩多少錢？`,en:`Siu Ming has $${X}. He buys ${b} pens at $${a} each. How much money is left?`,v:'',c:L(r,[X-a,r+a,r+b,p],1).map(x=>'$'+x),a:'$'+r,tip:[`先計 ${b} × $${a} = $${p}，再計 $${X} − $${p} = $${r}`,`First ${b} × $${a} = $${p}, then $${X} − $${p} = $${r}`]}}const N=p+R(2,8)*10,r=N-p;return{zh:`一本書有 ${N} 頁，每天看 ${a} 頁，看了 ${b} 天後，還有多少頁未看？`,en:`A book has ${N} pages. Siu Ming reads ${a} pages a day for ${b} days. How many pages are left?`,v:'',c:L(r,[N-a,N-b,r+a,p],1),a:r,tip:[`先計 ${a} × ${b} = ${p}，再計 ${N} − ${p} = ${r}`,`First ${a} × ${b} = ${p}, then ${N} − ${p} = ${r}`]}}},
+];
+TOPICS.push(...JUNIOR);
+
+for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`,en:`P${g} mixed revision`,
+  gen(d){return pick(TOPICS.filter(t=>t.g===g&&!t.id.startsWith('rev'))).gen(d)}});
+
+// ========== state ==========
+const KEY='worldMath_v2';
+const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,gender:'boy',mapMode:'pro',tok:0,un:{},cap:{},souv:{},fed:0,st:{},day:'',home:'hk',loc:'hk',rot:null};
+let S;try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');S=Object.assign({},DEF,saved,{un:Object.assign({},saved.un)})}catch(e){S=Object.assign({},DEF,{un:{}})}
+if(!START_IDS.includes(S.home))S.home='hk';
+if(!['boy','girl'].includes(S.gender))S.gender='boy';
+if(!['pro','cyber'].includes(S.mapMode))S.mapMode='pro';
+if(!Object.keys(S.un).length&&HOME_NEIGHBOR[S.home])S.un[HOME_NEIGHBOR[S.home]]=1;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const applyTheme=()=>document.body.classList.toggle('cyber',S.mapMode==='cyber');
+const DIFF=d=>[w('易','Easy'),w('中','Normal'),w('難','Hard')][d-1];
+const open=c=>c.id===S.home||S.un[c.id];
+
+let G={},walking=false,here='';
+
+function rotate(){
+  const ts=shuffle(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id)),shops={};let i=0;
+  C.forEach(c=>{shops[c.id]=[ts[i%ts.length],ts[(i+1)%ts.length]];i+=2});
+  S.rot={grade:S.grade,shops,hot:pick(C.filter(open)).id};save();
+}
+
+// ========== UI helpers ==========
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+let tT;function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2300)}
+function fly(t,el){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent=t;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=r.top+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function confetti(){for(let i=0;i<50;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(BCOL);c.style.animationDuration=(1.5+Math.random()*1.5)+'s';c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
+let AC;function beep(ok){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const t=AC.currentTime;
+  o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(880,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.36)}catch(e){}}
+const hdr=(t,back)=>`<header><button class="x" onclick="${back}">⬅</button><h1>${t}</h1><span class="pill gold">🪙 ${S.tok}</span></header>`;
+
+// ========== map ==========
+let mapZ = { s: 1, x: 0, y: 0 };
+
+function applyMapTransform() {
+  const el = $('#mapinner'), wrap = $('.mapwrap');
+  if (!el || !wrap) return;
+  const minX = wrap.clientWidth * (1 - mapZ.s);
+  const minY = wrap.clientHeight * (1 - mapZ.s);
+  mapZ.x = Math.min(0, Math.max(minX, mapZ.x));
+  mapZ.y = Math.min(0, Math.max(minY, mapZ.y));
+  el.style.transform = `translate(${mapZ.x}px, ${mapZ.y}px) scale(${mapZ.s})`;
+}
+
+function zoomMap(delta) {
+  const wrap = $('.mapwrap');
+  if (!wrap) return;
+  const oldS = mapZ.s;
+  const newS = delta === 0 ? 1 : Math.min(2.6, Math.max(1, +(oldS + delta).toFixed(2)));
+  if (newS === 1) { mapZ = { s: 1, x: 0, y: 0 }; }
+  else {
+    const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2;
+    mapZ.x = cx - (cx - mapZ.x) * (newS / oldS);
+    mapZ.y = cy - (cy - mapZ.y) * (newS / oldS);
+    mapZ.s = newS;
+  }
+  applyMapTransform();
+}
+
+function initMapGestures() {
+  const wrap = $('.mapwrap');
+  if (!wrap) return;
+  let drag = false, sx = 0, sy = 0, startDist = 0, startS = 1;
+  wrap.onpointerdown = (e) => {
+    if (e.target.closest('.mapzoom')) return;
+    drag = true; sx = e.clientX - mapZ.x; sy = e.clientY - mapZ.y;
+  };
+  wrap.onpointermove = (e) => {
+    if (!drag || mapZ.s <= 1) return;
+    mapZ.x = e.clientX - sx; mapZ.y = e.clientY - sy;
+    applyMapTransform();
+  };
+  wrap.onpointerup = wrap.onpointercancel = () => { drag = false; };
+  wrap.ontouchstart = (e) => {
+    if (e.touches.length === 2) {
+      startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      startS = mapZ.s;
+    }
+  };
+  wrap.ontouchmove = (e) => {
+    if (e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      mapZ.s = Math.min(2.6, Math.max(1, +(startS * (dist / startDist)).toFixed(2)));
+      applyMapTransform();
+    }
+  };
+}
+
+function renderMap() {
+  applyTheme();
+  const pins = getPins();
+  const me = pins.find(p => p.id === S.loc) || pins[0], stamps = Object.keys(S.cap).length, un = worldList().filter(c => S.un[c.id]).length, hotC = C.find(c => c.id === S.rot.hot) || C[0];
+  const modeLabel = S.mapMode === 'cyber' ? 'CYBER GRID' : 'PRO ATLAS';
+  let h = `<header>${mascot('normal', hat())}<h1>${tx('環遊世界數學', 'Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
+  <div class="chips"><span class="chip">${charName()}</span><span class="chip">${S.lang === 'en' ? 'Year ' : 'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id)} ×2</span></div>
+  <div class="mapwrap"><div class="map-hud"><span>${modeLabel}</span><span>BASE: ${S.home.toUpperCase()}</span><span>ZOOM ${Math.round(mapZ.s*100)}%</span></div><div class="mapinner" id="mapinner">${buildMapSVG(S.mapMode)}`;
+  pins.forEach(p => {
+    let b = '';
+    if (p.t === 'ct') { const cs = worldList().filter(c => c.ct === p.id); b = `<span class="bd g">${cs.filter(c => S.un[c.id]).length}/${cs.length}</span>` + (hotC.ct === p.id ? '<span class="bd">🔥</span>' : ''); }
+    if (p.t === 'home' && hotC.id === S.home) b = '<span class="bd">🔥</span>';
+    if (p.t === 'boss') b = '<span class="bd">×2</span>';
+    h += `<button class="pin ${p.t}" style="left:${p.x}%;top:${p.y}%" onclick="go('${p.id}')"><div class="ic">${p.ic}</div><div class="lb">${tx(p.zh, p.en)}</div>${b}</button>`;
+  });
+  h += `<div class="me" id="me" style="left:${me.x}%;top:${me.y}%">${mascot('normal', hat())}</div></div>
+    <div class="mapzoom">
+      <button onclick="zoomMap(0.4)" aria-label="Zoom in">＋</button>
+      <button onclick="zoomMap(-0.4)" aria-label="Zoom out">－</button>
+      <button onclick="zoomMap(0)" aria-label="Reset zoom">↺</button>
     </div>
-  </div>
+  </div>`;
+  $('#map').innerHTML = h;
+  applyMapTransform();
+  initMapGestures();
+}
 
-  <script>
-    const STORAGE_KEY = "expedition_state_v1";
+function toMap(){renderMap();show('map')}
+function go(id){
+  if(walking)return;const p=getPins().find(x=>x.id===id),me=$('#me');
+  const next=()=>{if(id===S.home)openCountry(S.home);else if(CT[id])openCont(id);else openSpecial(id)};
+  if(S.loc===id||!me)return next();
+  walking=true;S.loc=id;save();me.classList.add('walk');me.style.left=p.x+'%';me.style.top=p.y+'%';
+  setTimeout(()=>{walking=false;me.classList.remove('walk');next()},850);
+}
 
-    const FLAGS = [
-      { code: "AU", prompt: "Capital of Australia? Canberra" },
-      { code: "JP", prompt: "Capital of Japan? Tokyo" },
-      { code: "NZ", prompt: "Capital of New Zealand? Wellington" },
-      { code: "SG", prompt: "Capital of Singapore? Singapore" }
-    ];
+// ========== continent / country ==========
+function openCont(k){
+  const cs=worldList().filter(c=>c.ct===k);
+  let h=hdr(`${CT[k][2]} ${tx(CT[k][0],CT[k][1])}`,'toMap()')+`<div class="info">🔒 ${w('用代幣買機票，解鎖新國家！','Spend tokens on plane tickets to unlock new countries!')}</div><div class="grid">`;
+  cs.forEach(c=>{const lk=!S.un[c.id],price=ticketPrice(c);
+  h+=`<button class="card ${lk?'lockd':''}" onclick="tapCountry('${c.id}')"><div class="ic">${flagImg(c.id,80)}</div><div class="zh">${tx(c.zh,c.en)}</div><div class="st">${lk?'🔒 ✈️ 🪙'+price:S.cap[c.id]?'🛂 '+w(c.cz,c.ce):'🏛️ ❓'}</div>${S.rot.hot===c.id?'<span class="bd">🔥×2</span>':''}</button>`});
+  $('#place').innerHTML=h+'</div>';show('place');
+}
+function tapCountry(id){
+  const c=C.find(x=>x.id===id);
+  if(!S.un[id]){
+    const price=ticketPrice(c);
+    if(S.tok<price)return toast(w(`機票要 ${price} 🪙，去答題賺代幣吧！`,`The ticket costs ${price} 🪙. Answer questions to earn more!`));
+    if(!confirm(w(`用 ${price} 代幣買機票去${c.zh}？`,`Spend ${price} tokens on a ticket to ${c.en}?`)))return;
+    S.tok-=price;S.un[id]=1;save();beep(true);confetti();toast(`✈️ ${flagImg(c.id)} ${w('出發！','Let’s go!')}`);
+  }
+  if(here===id)openCountry(id);else startRound([],1,false,{n:1,arrive:id});
+}
 
-    const defaultState = {
-      explorer: "Hei Hei Boy",
-      level: 1,
-      tokens: 0,
-      streak: 0,
-      points: 0,
-      hubsConquered: 0,
-      totalHubs: 12,
-      gradeBand: "all",
-      topics: ["arithmetic", "fractions", "geometry"],
-      showHints: true,
-      soundEffects: true,
-      sessionTarget: 4,
-      flagIndex: 0,
-      perks: ["AU Stamp"],
-      visualMode: "tactical", // "tactical" | "cartoon"
-      avatarMode: "explorer"  // "explorer" | "cartoon"
-    };
+function openCountry(id){
+  const c=C.find(x=>x.id===id),home=c.id===S.home,hot=S.rot.hot===id,m=hot?2:1,ids=S.rot.shops[id]||[];
+  if(home)here=S.home;
+  let h=hdr(`${flagImg(c.id)} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
+  h+=`<div class="talk">${mascot('happy',hat())}<div class="bubble">“${c.hi}!” ${home?w('返到屋企啦！','Welcome home!'):w('歡迎來到'+c.zh+'！','Welcome to '+c.en+'!')}</div></div>`;
+  if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${w('首都','Capital')}: ${w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
+  h+=`<div class="info">${hot?'🔥 '+w('特別獎勵：代幣 ×2！','Bonus: tokens ×2!')+'<br>':''}${w('揀一個題目。每答啱一題得','Pick a topic. Each correct answer earns')} ${S.diff*m} 🪙</div><div class="grid">`;
+  ids.forEach(tid=>{const t=TOPICS.find(x=>x.id===tid);if(!t)return;const s=S.st[tid];
+    h+=`<button class="card" onclick="startRound(['${tid}'],${m},false)"><div class="ic">${t.ic}</div><div class="zh">${tx(t.zh,t.en)}</div><div class="st">${s&&s[1]?'✔ '+Math.round(s[0]/s[1]*100)+'%':'NEW ✨'}</div></button>`});
+  h+=`<button class="card mix" onclick="startRound(${JSON.stringify(ids).replace(/"/g,"'")},${m},false)"><div class="ic">🎲</div><div class="zh">${tx('兩樣混合','Mix both')}</div></button></div>`;
+  const own=S.souv[id];
+  h+=`<div class="info">🛍️ ${w('當地特產','Local shop')}</div><div class="grid">
+   <div class="item"><span class="rar">${w('紀念品','Souvenir')}</span><div class="e">${c.se}</div><div class="zh">${tx(c.sz,c.sen)}</div><button class="buy ${own?'own':''}" onclick="buySouv('${id}')">${own?'✔ '+w('已擁有','Owned'):'🪙 '+SOUV}</button></div>
+   <div class="item"><span class="rar" style="background:#ff7b54">${w('當地美食','Local food')}</span><div class="e">${c.fe}</div><div class="zh">${tx(c.fz,c.fen)}</div><button class="buy" onclick="buyFood('${id}')">🪙 ${FOODP}</button></div></div>`;
+  $('#place').innerHTML=h;show('place');
+}
+function noMoney(){toast(w('代幣不夠！去答題賺代幣吧！','Not enough tokens! Answer questions to earn more!'))}
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
-      } catch {
-        return { ...defaultState };
+function buySouv(id){if(S.souv[id])return;const c=C.find(x=>x.id===id);if(S.tok<SOUV)return noMoney();
+  S.tok-=SOUV;S.souv[id]=1;save();beep(true);confetti();toast(`${c.se} ${w('買到'+c.sz+'！','You got: '+c.sen+'!')}`);openCountry(id)}
+function buyFood(id){const c=C.find(x=>x.id===id);if(S.tok<FOODP)return noMoney();
+  S.tok-=FOODP;S.fed++;save();beep(true);
+  if(S.fed%5===0){confetti();toast(`🎉 ${charName()} ${w('升級','Level up')} Lv.${lv()} ${hat()}`)}else toast(`${c.fe} ${w(charName()+' 好開心！',charInfo().nameEn+' loves it!')}`);
+  openCountry(id)}
+function openSpecial(id){
+  const g=id==='geo',gl=S.lang==='en'?'Year ':'P';
+  $('#place').innerHTML=hdr(g?'🌍 '+tx('地理挑戰','Geography quiz'):'✈️ '+tx('環遊世界挑戰','Around the World'),'toMap()')+
+  `<div class="qcard"><div style="font-size:90px">${g?'🌍':'✈️'}</div><div class="q">${g?tx('首都、國旗、七大洲','Capitals, flags & continents'):tx(`P${S.grade} 所有題目混合`,`All ${gl}${S.grade} topics mixed`)}</div>
+  <div class="qen">${g?w('32 個國家的地理問題！','Geography questions about 32 countries!'):w('代幣 ×2！','Tokens ×2!')}</div>
+  <button class="next" onclick="${g?"startRound(['geo'],1,false)":'startBoss()'}">${w('開始','Start')} ▶</button></div>`;
+  show('place');
+}
+
+// ========== bag ==========
+function openBag(){
+  const left=5-S.fed%5,sm=c=>S.lang==='en'?c.en:c.zh;
+  $('#bag').innerHTML=hdr('🎒 '+tx('我的背包','My bag'),'toMap()')+
+  `<div class="qcard"><div id="bagBobo">${mascot('happy',hat())}</div><div class="q">${charName()} Lv.${lv()}</div><div class="lvbar"><div style="width:${S.fed%5*20}%"></div></div>
+  <div class="qen">${w(`再買 ${left} 樣當地美食就升級，有新帽！`,`Buy ${left} more local foods to level up and get a new hat!`)}</div></div>
+  <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
+  <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${flagImg(c.id,80)}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${flagImg(c.id,80)}<small>❓</small></div>`:`<div class="stk lock">${flagImg(c.id,80)}<small>${sm(c)}</small></div>`).join('')}</div></div>
+  <div class="qcard"><div class="q">🎁 ${tx('紀念品','Souvenirs')} ${C.filter(c=>S.souv[c.id]).length} / ${C.length}</div>
+  <div class="stickers">${C.map(c=>S.souv[c.id]?`<div class="stk">${c.se}<small>${S.lang==='en'?c.sen:c.sz}</small></div>`:`<div class="stk lock">❓<small>${flagImg(c.id,40)}</small></div>`).join('')}</div></div>`;
+  show('bag');
+}
+
+// ========== game ==========
+function startBoss(){startRound(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id),2,true)}
+function startRound(ids,mult,boss,o={}){
+  G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null,styleCounts:{},askedTexts:new Set()};
+  show('game');
+  loadQ();
+}
+function nextTid(){
+  if(!G.deck.length){
+    G.deck=shuffle(G.ids);
+    if(G.deck.length>1&&G.deck[0]===G.lastTid)[G.deck[0],G.deck[1]]=[G.deck[1],G.deck[0]];
+  }
+  G.lastTid=G.deck.shift();
+  return G.lastTid;
+}
+function makeQ(){
+  const tid0=G.arrive?'geo':nextTid();
+  let bestFallback=null;
+  let bestCount=999;
+
+  for(let t=0;t<80;t++){
+    try{
+      let q,tid;
+      if(G.arrive){
+        const c=C.find(x=>x.id===G.arrive);
+        q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);
+        tid='geo';
+      } else {
+        const poolIds = t < 35 ? G.ids : TOPICS.filter(x=>x.g===S.grade).map(x=>x.id);
+        tid = t === 0 ? tid0 : pick(poolIds);
+        const tp = TOPICS.find(x=>x.id===tid) || TOPICS[0];
+        q = tp.gen(S.diff);
       }
-    }
+      if(!q || !q.c || q.c.length < 2) continue;
 
-    let state = loadState();
+      const styleKey = tid + '::' + (q.tag || q.zh);
+      const textKey = (q.zh || '') + '|' + (q.v || '') + '|' + String(q.a);
+      const cnt = G.styleCounts[styleKey] || 0;
 
-    function avatarSvg(mode, isGirl) {
-      if (mode === "cartoon") {
-        return isGirl
-          ? `<svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="26" r="15" fill="#ffd166" stroke="#233044" stroke-width="2.5"/><circle cx="19" cy="24" r="2.5" fill="#233044"/><circle cx="29" cy="24" r="2.5" fill="#233044"/><path d="M16 14 Q24 6 32 14 Z" fill="#ff7b29" stroke="#233044" stroke-width="2"/></svg>`
-          : `<svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="26" r="15" fill="#ffe066" stroke="#233044" stroke-width="2.5"/><circle cx="19" cy="24" r="2.5" fill="#233044"/><circle cx="29" cy="24" r="2.5" fill="#233044"/><polygon points="22,28 28,30 22,33" fill="#ff7b29"/></svg>`;
+      if (cnt < bestCount) {
+        bestCount = cnt;
+        bestFallback = {q, tid, styleKey, textKey};
       }
-      return isGirl
-        ? `<svg viewBox="0 0 48 48" width="44" height="44"><rect x="8" y="10" width="32" height="28" rx="6" fill="#0f223d" stroke="#f5b942" stroke-width="2"/><rect x="12" y="17" width="24" height="8" rx="3" fill="#38bdf8"/><circle cx="24" cy="32" r="3" fill="#f5b942"/></svg>`
-        : `<svg viewBox="0 0 48 48" width="44" height="44"><rect x="8" y="10" width="32" height="28" rx="6" fill="#0f223d" stroke="#f5b942" stroke-width="2"/><circle cx="18" cy="22" r="4" fill="#38bdf8"/><circle cx="30" cy="22" r="4" fill="#38bdf8"/><line x1="12" y1="32" x2="36" y2="32" stroke="#f5b942" stroke-width="2.5"/></svg>`;
-    }
-
-    function playChime() {
-      if (!state.soundEffects) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = state.visualMode === "tactical" ? 660 : 520;
-        gain.gain.value = 0.05;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.12);
-      } catch {}
-    }
-
-    function saveAndRender() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-
-      document.body.dataset.visualMode = state.visualMode;
-      document.body.dataset.avatarMode = state.avatarMode;
-
-      const isGirl = state.explorer.includes("Girl");
-      document.getElementById("hudAvatarBadge").innerHTML = avatarSvg(state.avatarMode, isGirl);
-      document.getElementById("hudExplorerName").textContent = `${state.explorer} LV.${state.level}`;
-      document.getElementById("hudRoleLabel").textContent =
-        `Junior Navigator · ${state.avatarMode === "explorer" ? "Explorer Mode" : "Cartoon Mode"}`;
-
-      document.getElementById("hudTokens").textContent = state.tokens;
-      document.getElementById("hudStreak").textContent = state.streak;
-      document.getElementById("hudHubs").textContent = `${state.hubsConquered}/${state.totalHubs}`;
-      document.getElementById("hudPoints").textContent = `${state.points} PTS`;
-
-      const flag = FLAGS[state.flagIndex % FLAGS.length];
-      document.getElementById("flagCode").textContent = flag.code;
-      document.getElementById("flagPrompt").textContent = flag.prompt;
-
-      document.getElementById("passportList").innerHTML = state.perks
-        .map((p) => `<span class="token-chip">${p}</span>`)
-        .join("");
-
-      document.getElementById("modeSummary").textContent =
-        `Visual: ${state.visualMode === "tactical" ? "Tactical Teen" : "Cartoon"} · ` +
-        `Avatar: ${state.avatarMode === "explorer" ? "Explorer" : "Cartoon"} · ` +
-        `Grade: ${state.gradeBand} · Topics: ${state.topics.join(", ") || "none"}`;
-
-      document.querySelectorAll(".segmented").forEach((seg) => {
-        const key = seg.dataset.setting;
-        seg.querySelectorAll("button").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.value === state[key]);
-        });
-      });
-
-      document.querySelectorAll("#topicPills button").forEach((btn) => {
-        btn.classList.toggle("active", state.topics.includes(btn.dataset.topic));
-      });
-
-      document.getElementById("selectExplorer").value = state.explorer;
-      document.getElementById("selectGrade").value = state.gradeBand;
-      document.getElementById("chkHints").checked = state.showHints;
-      document.getElementById("chkSound").checked = state.soundEffects;
-      document.getElementById("selectTargetHubs").value = String(state.sessionTarget);
-
-      renderHubs();
-    }
-
-    function renderHubs() {
-      const grid = document.getElementById("hubGrid");
-      grid.innerHTML = "";
-      for (let i = 1; i <= state.totalHubs; i++) {
-        const node = document.createElement("button");
-        node.type = "button";
-        const isConquered = i <= state.hubsConquered;
-        const isTarget = i === state.hubsConquered + 1;
-        const isUnlocked = i <= state.hubsConquered + 2;
-        node.className = `hub-node ${isConquered ? "conquered" : isTarget ? "target" : isUnlocked ? "unlocked" : ""}`;
-        const statusLabel = isConquered ? "Conquered" : isTarget ? "Active Target" : isUnlocked ? "Unlocked Hub" : "Locked";
-        node.innerHTML = `
-          <div style="font-size:11px;color:var(--muted);">HUB ${String(i).padStart(2, "0")}</div>
-          <div style="font-weight:700;">${statusLabel}</div>
-        `;
-        node.addEventListener("click", () => {
-          if (i === state.hubsConquered + 1) {
-            state.hubsConquered = Math.min(state.totalHubs, state.hubsConquered + 1);
-            state.tokens += 1;
-            state.streak += 1;
-            state.points += 50;
-            state.level = 1 + Math.floor(state.hubsConquered / 3);
-            playChime();
-            saveAndRender();
-          }
-        });
-        grid.appendChild(node);
+      if (cnt < 2 && !G.askedTexts.has(textKey)) {
+        G.styleCounts[styleKey] = cnt + 1;
+        G.askedTexts.add(textKey);
+        return {q, tid};
       }
-    }
+    }catch(e){}
+  }
 
-    // Tabs
-    document.querySelectorAll(".tabs .btn").forEach((tabBtn) => {
-      tabBtn.addEventListener("click", () => {
-        document.querySelectorAll(".tabs .btn").forEach((b) => b.classList.remove("active"));
-        tabBtn.classList.add("active");
-        const target = tabBtn.dataset.tab;
-        ["explorer", "grades", "parent"].forEach((id) => {
-          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
-        });
-      });
-    });
+  if (bestFallback) {
+    G.styleCounts[bestFallback.styleKey] = (G.styleCounts[bestFallback.styleKey] || 0) + 1;
+    G.askedTexts.add(bestFallback.textKey);
+    return {q: bestFallback.q, tid: bestFallback.tid};
+  }
+  return {q: TOPICS[1].gen(S.diff), tid: TOPICS[1].id};
+}
 
-    // Segmented controls
-    document.querySelectorAll(".segmented").forEach((seg) => {
-      seg.addEventListener("click", (e) => {
-        const btn = e.target.closest("button");
-        if (!btn) return;
-        state[seg.dataset.setting] = btn.dataset.value;
-        playChime();
-        saveAndRender();
-      });
-    });
+function loadQ(){
+  G.lock=false;
+  const {q,tid}=makeQ();G.q=q;G.tid=tid;
+  $('#bar').style.width=(G.i/G.n*100)+'%';
+  $('#combo').textContent=G.streak>1?'🔥'+G.streak:'';
+  $('#gTok').textContent='🪙 '+S.tok;
+  $('#gMascot').innerHTML=mascot('normal',hat());
+  $('#say').textContent=pick([w('試一試！','Try this!'),w('慢慢諗！','Take your time!'),w('你一定得！','You can do it!')]);
+  $('#qzh').innerHTML=fmt(q.zh);$('#qen').textContent=S.lang==='zh'?'':q.en;
+  $('#vis').innerHTML=q.v||'';$('#tip').textContent='';$('#next').style.display='none';
+  const box=$('#choices');box.innerHTML='';
+  const long=q.c.some(x=>String(x).replace(/<[^>]+>/g,'').length>10);
+  q.c.forEach(ch=>{const b=document.createElement('button');b.className='ch'+(long?' sm':'');b.innerHTML=fmt(ch);
+    b.onclick=()=>ans(b,String(ch)===String(q.a));box.appendChild(b)});
+}
+function ans(btn,ok){
+  if(G.lock)return;G.lock=true;
+  document.querySelectorAll('#choices .ch').forEach(b=>b.disabled=true);
+  const s=S.st[G.tid]=S.st[G.tid]||[0,0];s[1]++;
+  if(ok){
+    s[0]++;G.ok++;G.streak++;const add=S.diff*G.mult+(G.streak>=3?2:0);G.earn+=add;S.tok+=add;
+    btn.classList.add('ok');beep(true);fly('+'+add+' 🪙',btn);
+    $('#gMascot').innerHTML=mascot('happy',hat());
+    $('#say').textContent=pick([w('叻！','Awesome!'),w('答啱啦！','Spot on!'),w('好勁！','Super!')]);
+    $('#tip').innerHTML='✅ '+tipT(qSafeTip());
+  }else{
+    G.streak=0;btn.classList.add('no');beep(false);
+    document.querySelectorAll('#choices .ch').forEach(b=>{if(b.innerHTML===fmt(G.q.a))b.classList.add('ok')});
+    $('#gMascot').innerHTML=mascot('sad',hat());
+    $('#say').textContent=w('唔緊要，下次再嚟！','No worries, try the next one!');
+    $('#tip').innerHTML='💡 '+tipT(qSafeTip());
+  }
+  $('#gTok').textContent='🪙 '+S.tok;save();
+  const nb=$('#next');nb.textContent=G.i+1>=G.n?w('睇成績','See results'):w('下一題','Next')+' ▶';nb.style.display='block';
+}
+function qSafeTip(){return G.q.tip||''}
+function nextQ(){G.i++;if(G.i<G.n)loadQ();else finish()}
+function finish(){
+  $('#bar').style.width='100%';
+  const pct=G.ok/G.n,stars=pct>=.9?3:pct>=.6?2:1,arr=G.arrive;
+  if(arr){here=arr;if(pct>=.6){S.cap[arr]=1;confetti()}}
+  else if(stars===3)confetti();
+  save();
+  const st=stars===3?'⭐⭐⭐':stars===2?'⭐⭐☆':'⭐☆☆';
+  let h=hdr(arr?flagImg(arr)+' '+w('到達！','Arrived!'):w('完成！','Done!'),'toMap()');
+  h+=`<div class="qcard">${mascot(stars>=2?'happy':'sad',hat())}<div class="bigstars">${st}</div>
+   <div class="q">${G.ok} / ${G.n} ${w('答啱','correct')}</div><div class="earn">+${G.earn} 🪙</div>`;
+  if(arr)h+=`<div class="qen">${pct>=.6?'🛂 '+w('拎到護照印章！','Passport stamp earned!'):w('答啱 60% 就有印章，再試一次！','Get 60% for a stamp. Try again!')}</div>`;
+  h+=`<div class="row">`;
+  if(arr)h+=`<button class="next" onclick="openCountry('${arr}')">${w('入去玩','Enter')} ▶</button>`;
+  else{if(!G.boss)h+=`<button class="next alt" onclick="startRound(G.ids,G.mult,false)">${w('再玩','Play again')}</button>`;
+    h+=`<button class="next" onclick="toMap()">${w('返地圖','Map')}</button>`}
+  h+='</div></div>';$('#result').innerHTML=h;show('result');
+}
 
-    // Topic pills
-    document.querySelectorAll("#topicPills button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const topic = btn.dataset.topic;
-        state.topics = state.topics.includes(topic)
-          ? state.topics.filter((t) => t !== topic)
-          : [...state.topics, topic];
-        saveAndRender();
-      });
-    });
+// ========== settings ==========
+function openSettings(){
+  const gl=S.lang==='en'?'Year ':'P';
+  let h=hdr('⚙️ '+tx('設定','Settings'),'toMap()')+'<div class="qcard set">';
+  h+='<h3>'+tx('主角性別與名字','Character & Name')+'</h3><div class="opts">';
+  [['boy','👦 禧禧 (Bertram)'],['girl','👧 晴晴 (Bernice)']].forEach(([k,lb])=>{
+    h+=`<button class="opt ${S.gender===k?'on':''}" onclick="setGender('${k}')">${lb}</button>`;
+  });
+  h+='</div>';
 
-    // Modal & actions
-    const modal = document.getElementById("settingsModal");
-    const openModal = () => modal.classList.add("open");
-    const closeModal = () => modal.classList.remove("open");
+  h+='<h3>'+tx('地圖顯示模式','Map Display Mode')+'</h3><div class="opts">';
+  [['pro','🗺️ '+w('專業地圖','Pro Atlas')],['cyber','⚡ '+w('賽博地圖','Cyber Grid')]].forEach(([k,lb])=>{
+    h+=`<button class="opt ${S.mapMode===k?'on':''}" onclick="setMapMode('${k}')">${lb}</button>`;
+  });
+  h+='</div>';
 
-    document.getElementById("btnOpenSettings").addEventListener("click", openModal);
-    document.getElementById("openSettingsFromSidebar").addEventListener("click", openModal);
-    document.getElementById("btnCloseSettings").addEventListener("click", closeModal);
-    document.getElementById("btnDone").addEventListener("click", closeModal);
+  h+='<h3>'+tx('年級','Grade')+'</h3><div class="opts">';
+  for(let g=1;g<=6;g++)h+=`<button class="opt ${S.grade===g?'on':''}" onclick="setGrade(${g})">${gl}${g}</button>`;
+  h+='</div><h3>'+tx('難度','Difficulty')+'</h3><div class="opts">';
+  [1,2,3].forEach(d=>h+=`<button class="opt ${S.diff===d?'on':''}" onclick="S.diff=${d};save();openSettings()">${DIFF(d)}</button>`);
+  h+='</div><h3>'+tx('語言','Language')+'</h3><div class="opts">';
+  [['both','中英雙語 Both'],['zh','廣東話'],['en','English']].forEach(([k,lb])=>h+=`<button class="opt ${S.lang===k?'on':''}" onclick="S.lang='${k}';save();openSettings()">${lb}</button>`);
+  h+='</div><h3>'+tx('每局題數','Questions')+'</h3><div class="opts">';
+  [5,10,15].forEach(n=>h+=`<button class="opt ${S.n===n?'on':''}" onclick="S.n=${n};save();openSettings()">${n}</button>`);
+  h+='</div><h3>'+tx('出發地','Home country')+'</h3><div class="opts">';
+  START_IDS.forEach(id=>{const c=C.find(x=>x.id===id);h+=`<button class="opt ${S.home===id?'on':''}" onclick="setHome('${id}')">${flagImg(id,28)} ${tx(c.zh,c.en)}</button>`});
+  h+='</div><h3>'+tx('音效','Sound')+'</h3><div class="opts">';
+  h+=`<button class="opt ${S.sound?'on':''}" onclick="S.sound=!S.sound;save();openSettings()">${S.sound?'🔊 '+w('開','On'):'🔇 '+w('關','Off')}</button></div>`;
+  h+='<h3>'+tx('家長報告','Parent report')+'</h3>';
+  const rows=TOPICS.filter(t=>t.g===S.grade&&!t.id.startsWith('rev'));
+  h+=rows.map(t=>{const s=S.st[t.id]||[0,0],p=s[1]?Math.round(s[0]/s[1]*100):-1,col=p<0?'#ccc':p>=80?'#2fb36b':p>=60?'#ffb02e':'#e74c3c';
+    return`<div class="rep"><div>${t.ic} ${tx(t.zh,t.en)}</div><div class="rbar"><div style="width:${Math.max(p,0)}%;background:${col}"></div></div><div>${p<0?'—':p+'% ('+s[0]+'/'+s[1]+')'}</div></div>`}).join('');
+  h+=`<div class="row"><button class="next alt" onclick="resetAll()">${w('重設進度','Reset progress')}</button></div></div>`;
+  $('#settings').innerHTML=h;show('settings');
+}
+function setGender(g){S.gender=g;save();openSettings()}
+function setMapMode(m){S.mapMode=m;applyTheme();save();openSettings()}
+function setGrade(g){S.grade=g;rotate();save();openSettings()}
+function setHome(id){S.home=id;here=id;S.loc=id;delete S.un[id];if(!Object.keys(S.un).length&&HOME_NEIGHBOR[id])S.un[HOME_NEIGHBOR[id]]=1;save();openSettings()}
+function resetAll(){if(!confirm(w('確定清除所有進度？','Clear all progress?')))return;localStorage.removeItem(KEY);location.reload()}
 
-    document.getElementById("btnQuickToggleVisual").addEventListener("click", () => {
-      state.visualMode = state.visualMode === "tactical" ? "cartoon" : "tactical";
-      playChime();
-      saveAndRender();
-    });
-
-    document.getElementById("btnQuickToggleAvatar").addEventListener("click", () => {
-      state.avatarMode = state.avatarMode === "explorer" ? "cartoon" : "explorer";
-      playChime();
-      saveAndRender();
-    });
-
-    document.getElementById("selectExplorer").addEventListener("change", (e) => {
-      state.explorer = e.target.value;
-      saveAndRender();
-    });
-    document.getElementById("selectGrade").addEventListener("change", (e) => {
-      state.gradeBand = e.target.value;
-      saveAndRender();
-    });
-    document.getElementById("chkHints").addEventListener("change", (e) => {
-      state.showHints = e.target.checked;
-      saveAndRender();
-    });
-    document.getElementById("chkSound").addEventListener("change", (e) => {
-      state.soundEffects = e.target.checked;
-      saveAndRender();
-    });
-    document.getElementById("selectTargetHubs").addEventListener("change", (e) => {
-      state.sessionTarget = Number(e.target.value);
-      saveAndRender();
-    });
-
-    document.getElementById("btnRedeemPerk").addEventListener("click", () => {
-      if (state.points < 50) return;
-      state.points -= 50;
-      const perkName = `Perk #${state.perks.length + 1}`;
-      state.perks.push(perkName);
-      playChime();
-      saveAndRender();
-    });
-
-    document.getElementById("btnResetKeepExplorer").addEventListener("click", () => {
-      state = {
-        ...defaultState,
-        explorer: state.explorer,
-        visualMode: state.visualMode,
-        avatarMode: state.avatarMode
-      };
-      saveAndRender();
-    });
-
-    document.getElementById("btnNextFlag").addEventListener("click", () => {
-      state.flagIndex = (state.flagIndex + 1) % FLAGS.length;
-      state.points += 10;
-      playChime();
-      saveAndRender();
-    });
-
-    saveAndRender();
-  </script>
+// ========== boot ==========
+applyTheme();
+if(!S.rot||S.rot.grade!==S.grade)rotate();
+here=S.home;
+renderMap();
+</script>
 </body>
 </html>
