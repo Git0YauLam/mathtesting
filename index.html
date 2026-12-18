@@ -229,42 +229,6 @@ au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo
 nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
 
-const FLAG_DATA = {
-  hk: "data:image/svg+xml;base64,...",
-  cn: "data:image/svg+xml;base64,...",
-  jp: "data:image/svg+xml;base64,...",
-  kr: "data:image/svg+xml;base64,...",
-  th: "data:image/svg+xml;base64,...",
-  sg: "data:image/svg+xml;base64,...",
-  my: "data:image/svg+xml;base64,...",
-  vn: "data:image/svg+xml;base64,...",
-  ph: "data:image/svg+xml;base64,...",
-  in: "data:image/svg+xml;base64,...",
-  ae: "data:image/svg+xml;base64,...",
-  tr: "data:image/svg+xml;base64,...",
-  uk: "data:image/svg+xml;base64,...",
-  fr: "data:image/svg+xml;base64,...",
-  de: "data:image/svg+xml;base64,...",
-  it: "data:image/svg+xml;base64,...",
-  es: "data:image/svg+xml;base64,...",
-  ch: "data:image/svg+xml;base64,...",
-  nl: "data:image/svg+xml;base64,...",
-  ru: "data:image/svg+xml;base64,...",
-  gr: "data:image/svg+xml;base64,...",
-  us: "data:image/svg+xml;base64,...",
-  ca: "data:image/svg+xml;base64,...",
-  mx: "data:image/svg+xml;base64,...",
-  br: "data:image/svg+xml;base64,...",
-  ar: "data:image/svg+xml;base64,...",
-  pe: "data:image/svg+xml;base64,...",
-  eg: "data:image/svg+xml;base64,...",
-  za: "data:image/svg+xml;base64,...",
-  ke: "data:image/svg+xml;base64,...",
-  ma: "data:image/svg+xml;base64,...",
-  au: "data:image/svg+xml;base64,...",
-  nz: "data:image/svg+xml;base64,..."
-};
-
 const flagImg = (id) => {
   const star5 = (cx, cy, r, rot = 0, fill = '#ffde00') => {
     let pts = '';
