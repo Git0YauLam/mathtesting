@@ -9,152 +9,514 @@
 <meta name="apple-mobile-web-app-title" content="環遊世界數學">
 <title>環遊世界數學 Math Around the World</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-button{touch-action:manipulation;font-family:inherit;cursor:pointer;color:inherit}
-body{margin:0;font-family:-apple-system,"PingFang HK","Heiti TC",sans-serif;background:linear-gradient(160deg,#0b3a6b,#1f6fb2 55%,#4fd1c5) fixed;min-height:100vh;color:#2d2357;padding:calc(env(safe-area-inset-top) + 6px) 14px 30px}
-.screen{display:none;max-width:1000px;margin:0 auto}.screen.on{display:block}
-header{display:flex;align-items:center;gap:8px;color:#fff;padding:4px 0 8px}
-header h1{font-size:24px;margin:0;flex:1;line-height:1.15}
-.en2{display:block;font-size:.65em;opacity:.85;font-weight:600}
-.pill{background:rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;font-size:20px;font-weight:800;color:#fff;border:none;white-space:nowrap}
-.pill.gold{background:#ffd23f;color:#2d2357}
-.mascot{width:60px;height:60px;flex-shrink:0}
-.mascot.happy{animation:bounce .6s}.mascot.sad{animation:wobble .6s}
-@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
-@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.chip{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
-.mapwrap{position:relative;width:100%;max-width:calc((100vh - 150px)*2);min-width:300px;margin:0 auto;aspect-ratio:2/1;border-radius:28px;overflow:hidden;box-shadow:0 14px 32px rgba(4,24,48,.38),0 0 0 3px rgba(255,255,255,.35);background:radial-gradient(circle at 50% 42%,#67c3f3 0%,#2b84c6 62%,#164d87 100%);touch-action:none}
-.mapwrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px rgba(7,31,62,.28);border-radius:28px}
-.avatar-picker{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.av-card{display:flex;align-items:center;gap:10px;background:#f2f7fc;border:3px solid transparent;border-radius:16px;padding:8px 14px;font-weight:800;font-size:16px;transition:.15s}
-.av-card.on{border-color:#1f6fb2;background:#e2f1ff;box-shadow:0 4px 0 #8ec2f0}
-.av-card .mascot{width:44px;height:44px}
-.pin .ic{width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,#ffffff 0%,#e9f4ff 100%);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 14px rgba(10,35,70,.32),0 3px 0 rgba(0,0,0,.22);border:3px solid #1f6fb2;transition:transform .16s ease}
-.pin:hover .ic{transform:scale(1.1)}
-.pin.home .ic{border-color:#e74c3c;background:linear-gradient(180deg,#fff6f5 0%,#ffd7d2 100%)}
-.pin.sp .ic,.pin.boss .ic{border-color:#ff7b54;background:linear-gradient(180deg,#fffdf2 0%,#ffe599 100%)}
-.pin .lb{margin-top:4px;background:rgba(255,255,255,.96);backdrop-filter:blur(4px);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1.25;text-align:center;box-shadow:0 2px 6px rgba(10,35,70,.22);color:#1f2852}
-.mapinner{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-.mapzoom{position:absolute;right:12px;bottom:12px;z-index:10;display:flex;gap:6px}
-.mapzoom button{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.95);font-size:20px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.22);color:#2d2357}
-.mapzoom button:active{transform:translateY(2px)}
-.blank-box{max-width:380px;margin:0 auto}
-.blank-disp{background:#fff;border:4px solid #1f6fb2;border-radius:20px;padding:10px 14px;font-size:32px;font-weight:900;text-align:center;min-height:62px;color:#2d2357;box-shadow:0 5px 0 #a9cdf0;cursor:pointer;transition:.12s}
-.blank-disp.active{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.55),0 5px 0 #d48a00;background:#fffdf2}
-.blank-disp.empty{color:#9bb3cc}
-.blank-disp.ok,.fbox-wrap.ok .blank-disp{background:#6ee7a0;border-color:#2fb36b;box-shadow:0 5px 0 #2fb36b;color:#113b24}
-.blank-disp.no,.fbox-wrap.no .blank-disp{background:#ff8a8a;border-color:#d94c4c;box-shadow:0 5px 0 #d94c4c;animation:shake .4s}
-.fbox-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
-.fbox-whole{width:76px;height:86px;line-height:60px;font-size:36px}
-.fbox-stack{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
-.fbox-stack .blank-disp{width:100%;min-height:48px;padding:4px 8px;font-size:26px;border-radius:14px}
-.fbox-bar{width:100%;height:5px;background:#fff;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
-.kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kbtn{padding:13px 4px;font-size:24px;font-weight:900;border-radius:16px;border:none;background:#fff;box-shadow:0 5px 0 #a9cdf0}
-.kbtn:active{transform:translateY(3px)}
-.kbtn.okbtn{background:#ffd23f;box-shadow:0 5px 0 #d48a00;grid-column:span 3;font-size:22px}
-.kbtn.del{background:#ffe3e3;box-shadow:0 5px 0 #e0a8a8}
-.mapwrap svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;z-index:2}
 
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #06131f;
+    color: #f1f7fc;
+  }
 
+  /* Deep dark-ocean radial gradient + vignette */
+  #map-stage {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 42%, #133c5c 0%, #0b2439 48%, #06131f 85%, #030b12 100%);
+    overflow: hidden;
+    cursor: grab;
+  }
+  #map-stage:active { cursor: grabbing; }
+  #map-stage::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(2, 8, 15, 0.72) 100%);
+  }
 
+  svg#world-svg { width: 100%; height: 100%; display: block; }
 
+  /* Subtle twinkling coordinate dots */
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.75; transform: scale(1.4); }
+  }
+  .coord-star { transform-box: fill-box; transform-origin: center; animation: twinkle 3.8s infinite ease-in-out; }
 
-.bd{position:absolute;top:-8px;right:-18px;background:#e74c3c;color:#fff;border-radius:999px;font-size:12px;font-weight:900;padding:2px 7px}
-.bd.g{background:#2fb36b;top:auto;bottom:22px;right:-22px}
-.me{position:absolute;width:46px;height:46px;transform:translate(20%,-100%);transition:left .8s ease-in-out,top .8s ease-in-out;z-index:3;pointer-events:none}
-.me .mascot{width:100%;height:100%}
-.me.walk .mascot{animation:hop .3s infinite}
-@keyframes hop{50%{transform:translateY(-7px)}}
-@media (max-width:700px){.pin .ic{width:38px;height:38px;font-size:20px}.pin .lb{font-size:9px}.me{width:32px;height:32px}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.card{position:relative;background:#fff;border-radius:22px;padding:16px 10px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18);border:none}
-.card .bd{top:6px;right:6px}
-.card:active,.ch:active,.next:active,.buy:active{transform:translateY(4px)}
-.card .ic{font-size:46px}.card .zh{font-size:19px;font-weight:900;margin-top:6px}
-.card .st{color:#d48a00;font-size:16px;font-weight:900;margin-top:4px}
-.card.mix{background:#ffd23f}
-.card.lockd .ic{filter:grayscale(1);opacity:.45}.card.lockd{background:#eef3f8}
-.info{color:#fff;font-size:19px;font-weight:800;margin:12px 0;line-height:1.5}
-.item{background:#fff;border-radius:22px;padding:14px 10px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18)}
-.item .e{font-size:58px}.item .zh{font-weight:900;font-size:17px;margin:4px 0}
-.rar{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:#4fb3ff;color:#fff;margin-bottom:6px}
-.buy{display:block;width:100%;padding:12px;border:none;border-radius:14px;background:#ffd23f;font-size:20px;font-weight:900}
-.buy.own{background:#c9f2d8}
-.top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
-.x{width:50px;height:50px;border-radius:50%;border:none;font-size:22px;background:rgba(255,255,255,.22);color:#fff;flex-shrink:0}
-.bar{flex:1;height:20px;background:rgba(255,255,255,.22);border-radius:10px;overflow:hidden}
-.bar div{height:100%;background:#ffd23f;width:0;transition:width .3s}
-.combo{color:#fff;font-weight:900;font-size:22px;min-width:50px;text-align:right}
-.talk{display:flex;align-items:center;gap:10px}
-.bubble{background:#fff;border-radius:18px;padding:10px 18px;font-size:18px;font-weight:800}
-.qcard{background:#fff;border-radius:28px;padding:20px;margin:12px 0;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.18)}
-.q{font-size:24px;font-weight:900;line-height:1.45}
-.qen{font-size:16px;color:#5a6f8a;margin:4px 0 10px;line-height:1.5}
-.big{font-size:44px;font-weight:900;letter-spacing:1px;margin:8px 0;color:#1f6fb2}
-.flag{font-size:96px;line-height:1.15}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ch{padding:18px 8px;font-size:28px;font-weight:900;border-radius:22px;border:none;background:#fff;box-shadow:0 6px 0 #a9cdf0;min-height:84px}
-.ch.sm{font-size:19px}
-.ch.ok{background:#6ee7a0;box-shadow:0 6px 0 #2fb36b}
-.ch.no{background:#ff8a8a;box-shadow:0 6px 0 #d94c4c;animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.tip{color:#fff;font-size:20px;text-align:center;margin:16px 0;min-height:30px;font-weight:800;line-height:1.6}
-.next{display:block;margin:0 auto;padding:16px 36px;font-size:22px;font-weight:900;border:none;border-radius:999px;background:#ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
-.next.alt{background:#a9cdf0}
-.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}.row .next{margin:0}
-.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.05}
-.fr b{display:block;padding:0 3px}.fr b:first-child{border-bottom:3px solid currentColor}
-.shape{width:220px;height:220px}
-.fig{width:330px;max-width:100%;height:auto}
-.bigstars{font-size:60px}.dim{filter:grayscale(1);opacity:.3}
-#result .mascot,#bagBobo .mascot{width:130px;height:130px}
-.earn{font-size:34px;font-weight:900;color:#d48a00;margin:8px 0}
-.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:10px}
-.stk{background:#e8f3ff;border-radius:16px;padding:8px;text-align:center;font-size:40px}
-.stk small{display:block;font-size:11px;font-weight:700}
-.stk.lock{opacity:.35;background:#eee}
-.lvbar{height:16px;background:#eee;border-radius:8px;overflow:hidden;max-width:300px;margin:6px auto}.lvbar div{height:100%;background:#6ee7a0}
-.set{text-align:left}.set h3{margin:18px 0 8px}
-.opts{display:flex;gap:8px;flex-wrap:wrap}
-.opt{padding:12px 16px;border-radius:14px;border:none;background:#e8f3ff;font-size:18px;font-weight:800}
-.opt.on{background:#1f6fb2;color:#fff}
-.note{color:#5a6f8a;font-size:15px;margin:6px 0}
-.rep{display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:15px}
-.rep .en2{display:inline;font-size:12px}
-.rbar{height:12px;background:#eee;border-radius:6px;overflow:hidden}.rbar div{height:100%}
-#toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,220px);background:#2d2357;color:#fff;padding:14px 24px;border-radius:24px;font-size:20px;font-weight:800;transition:transform .3s;z-index:100;text-align:center;max-width:90vw}
-#toast.on{transform:translate(-50%,0)}
-.fly{position:fixed;font-size:30px;font-weight:900;color:#ffd23f;text-shadow:0 2px 0 #2d2357;z-index:90;pointer-events:none;animation:flyup 1s forwards}
-@keyframes flyup{to{transform:translateY(-90px);opacity:0}}
-.cf{position:fixed;top:-20px;width:12px;height:18px;z-index:99;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{top:105vh;transform:rotate(720deg)}}
+  /* Sonar pulse for active target hub */
+  @keyframes sonarPulse {
+    0% { r: 7px; opacity: 0.9; stroke-width: 2.2; }
+    100% { r: 28px; opacity: 0; stroke-width: 0.6; }
+  }
+  .sonar-ring { fill: none; stroke: #38bdf8; animation: sonarPulse 2s ease-out infinite; pointer-events: none; }
+  .sonar-ring.delay { animation-delay: 1s; }
+
+  /* Flight arc dash flow */
+  @keyframes dashFlow {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  .flight-arc-active {
+    fill: none; stroke: #38bdf8; stroke-width: 2.2;
+    stroke-dasharray: 6 6; animation: dashFlow 0.7s linear infinite;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+    pointer-events: none;
+  }
+  .supply-line-gold {
+    fill: none; stroke: #fbbf24; stroke-width: 1.8;
+    stroke-dasharray: 4 5; opacity: 0.68;
+    filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.55));
+    pointer-events: none;
+  }
+
+  /* Country styling */
+  .country-path {
+    fill: #153547;
+    stroke: #2c6e85;
+    stroke-width: 0.55px;
+    transition: fill 0.25s ease, stroke 0.25s ease, stroke-width 0.25s ease;
+  }
+  .country-path:hover {
+    fill: #1e4d63;
+    stroke: #7dd3fc;
+    stroke-width: 1.1px;
+  }
+  .country-path.conquered {
+    fill: #2f4b3c;
+    stroke: #fbbf24;
+    stroke-width: 1.25px;
+  }
+
+  /* Glassmorphic tactical cards */
+  .glass {
+    background: rgba(8, 25, 41, 0.74);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .glass-gold {
+    border-color: rgba(251, 191, 36, 0.48);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(251, 191, 36, 0.14);
+  }
+
+  /* Hub marker hover */
+  .hub-group { cursor: pointer; }
+  .hub-group .hub-core { transition: transform 0.18s ease, filter 0.18s ease; transform-box: fill-box; transform-origin: center; }
+  .hub-group:hover .hub-core { transform: scale(1.28); filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.9)); }
+  .hub-group.conquered:hover .hub-core { filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.95)); }
+
+  /* Modal enter animation */
+  @keyframes modalPop {
+    from { opacity: 0; transform: translate(-50%, -46%) scale(0.95); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  #mission-modal, #settings-modal {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 560px); max-height: 90vh; overflow-y: auto;
+    z-index: 40; animation: modalPop 0.24s ease-out;
+  }
+
+  .char-card {
+    transition: all 0.18s ease;
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    background: rgba(14, 42, 66, 0.65);
+  }
+  .char-card:hover {
+    border-color: rgba(125, 211, 252, 0.65);
+    background: rgba(21, 61, 94, 0.85);
+    transform: translateY(-2px);
+  }
+  .char-card.selected {
+    border-color: #fbbf24;
+    background: rgba(45, 58, 44, 0.72);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+  }
+
+  /* Choice buttons */
+  .choice-btn {
+    transition: all 0.16s ease;
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    background: rgba(14, 42, 66, 0.72);
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: rgba(24, 68, 102, 0.92);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
+  }
+  .choice-btn.correct {
+    background: rgba(21, 128, 61, 0.85) !important;
+    border-color: #4ade80 !important;
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.35);
+  }
+  .choice-btn.wrong {
+    background: rgba(185, 28, 28, 0.82) !important;
+    border-color: #f87171 !important;
+    animation: shake 0.38s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+
+  /* Tooltip */
+  #hub-tooltip {
+    position: fixed; pointer-events: none; z-index: 30;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    opacity: 0; transform: translate(-50%, -120%);
+  }
+  #hub-tooltip.visible { opacity: 1; }
+
 </style>
 </head>
 <body>
-<div id="map" class="screen on"></div>
-<div id="place" class="screen"></div>
-<div id="game" class="screen">
-  <div class="top">
-    <button class="x" onclick="quit()">✕</button>
-    <div class="bar"><div id="bar"></div></div>
-    <div class="combo" id="combo"></div>
-    <div class="pill gold" id="gTok"></div>
-  </div>
-  <div class="talk"><div id="gMascot"></div><div class="bubble" id="say"></div></div>
-  <div class="qcard"><div class="q" id="qzh"></div><div class="qen" id="qen"></div><div id="vis"></div></div>
-  <div class="choices" id="choices"></div>
-  <div class="tip" id="tip"></div>
-  <button class="next" id="next" onclick="nextQ()" style="display:none"></button>
+
+
+<!-- Full-bleed Tactical Map Canvas -->
+<div id="map-stage">
+  <svg id="world-svg"></svg>
 </div>
-<div id="result" class="screen"></div>
-<div id="bag" class="screen"></div>
-<div id="settings" class="screen"></div>
-<div id="toast"></div>
+
+<!-- Hover Tooltip -->
+<div id="hub-tooltip" class="glass rounded-xl px-3.5 py-2.5 text-xs min-w-[180px]">
+  <div class="flex items-center justify-between gap-3">
+    <span id="tt-name" class="font-bold text-sm text-white"></span>
+    <span id="tt-flag" class="text-base"></span>
+  </div>
+  <div id="tt-region" class="text-sky-300/90 text-[11px] font-medium mt-0.5"></div>
+  <div class="flex items-center justify-between gap-3 mt-2 pt-1.5 border-t border-sky-400/20">
+    <span id="tt-diff" class="text-amber-300 tracking-tighter"></span>
+    <span id="tt-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"></span>
+  </div>
+</div>
+
+<!-- Top-Left HUD: Atlas (阿特拉斯) -->
+<div class="fixed top-3 left-3 sm:top-4 sm:left-4 z-20 glass rounded-2xl p-3 flex items-center gap-3 max-w-[310px]">
+  <div id="atlas-avatar" class="w-14 h-14 shrink-0"></div>
+  <div class="min-w-0">
+    <div class="flex items-center gap-2">
+      <span id="hud-char-name" class="font-black text-sm tracking-wide text-white">Hei Hei</span>
+      <span id="hud-char-gender" class="text-[10px] font-semibold text-sky-300 uppercase tracking-wider">Boy</span>
+      <span id="hud-level" class="ml-auto text-[10px] font-extrabold bg-sky-500/25 text-sky-200 border border-sky-400/40 px-1.5 py-0.5 rounded-md">LV.1</span>
+    </div>
+    <div id="hud-rank" class="text-[11px] text-amber-300 font-semibold truncate">Junior Navigator</div>
+    <!-- XP Bar -->
+    <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden mt-1.5 border border-white/10">
+      <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-500" style="width:0%"></div>
+    </div>
+    <!-- Gear Rack -->
+    <div id="hud-gear" class="flex items-center gap-1 mt-1.5 text-sm"></div>
+  </div>
+</div>
+
+<!-- Top-Right HUD: Score, Streak, Progress & Controls -->
+<div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-20 flex flex-col sm:flex-row items-end sm:items-center gap-2">
+  <div class="glass rounded-2xl px-3.5 py-2 flex items-center gap-3.5 text-xs sm:text-sm">
+    <div class="flex flex-col items-center">
+      <span class="text-[10px] uppercase tracking-wider text-sky-300/80 font-bold">Tokens</span>
+      <span id="hud-score" class="font-black text-amber-300 text-base leading-tight">0</span>
+    </div>
+    <div class="w-px h-7 bg-sky-300/20"></div>
+    <div class="flex flex-col items-center">
+      <span class="text-[10px] uppercase tracking-wider text-sky-300/80 font-bold">Streak</span>
+      <span id="hud-streak" class="font-black text-white text-base leading-tight">0🔥</span>
+    </div>
+    <div class="w-px h-7 bg-sky-300/20"></div>
+    <div class="flex flex-col items-center">
+      <span class="text-[10px] uppercase tracking-wider text-sky-300/80 font-bold">Hubs</span>
+      <span id="hud-progress" class="font-black text-emerald-300 text-base leading-tight">0/12</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+    <select id="lang-select" onchange="setLanguage(this.value)" title="Language / 語言"
+      class="glass rounded-xl px-2.5 h-10 text-xs font-bold text-sky-100 border border-sky-400/30 focus:outline-none">
+      <option value="both">EN + 繁中</option>
+      <option value="zh">繁體中文</option>
+      <option value="en">English</option>
+    </select>
+    <button id="btn-sound" onclick="toggleSound()" title="Toggle Sound"
+      class="glass rounded-xl w-10 h-10 flex items-center justify-center text-base hover:border-sky-400 transition active:scale-95">
+      🔊
+    </button>
+    <button id="btn-redeem" onclick="openRedeem()" title="Redeem Tokens"
+      class="glass glass-gold rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-amber-200 hover:text-white transition active:scale-95">
+      <span>🏅</span><span class="hidden md:inline" id="lbl-vault">Vault</span><span id="hud-redeemed-count" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px]">0</span>
+    </button>
+    <button id="btn-settings" onclick="openSettings()" title="Settings"
+      class="glass rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-sky-100 hover:text-white hover:border-amber-300/70 transition active:scale-95">
+      <span>⚙️</span><span class="hidden md:inline" id="lbl-setup">Setup</span>
+    </button>
+    <button onclick="resetCamera()" title="Reset Zoom"
+      class="glass rounded-xl px-2.5 h-10 flex items-center gap-1 text-xs font-bold text-sky-200 hover:text-white hover:border-sky-400 transition active:scale-95">
+      <span>↺</span>
+    </button>
+  </div>
+</div>
+
+<!-- Bottom-Left HUD: Tactical Legend -->
+<div class="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 glass rounded-2xl px-3.5 py-2.5 text-[11px] flex flex-wrap items-center gap-x-4 gap-y-1.5 max-w-[92vw]">
+  <div class="flex items-center gap-1.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+    <span class="text-slate-200 font-semibold">Active Target</span>
+  </div>
+  <div class="flex items-center gap-1.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-sky-300"></span>
+    <span class="text-slate-200 font-semibold">Unlocked Hub</span>
+  </div>
+  <div class="flex items-center gap-1.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+    <span class="text-slate-200 font-semibold">Conquered</span>
+  </div>
+  <div class="flex items-center gap-1.5">
+    <span class="w-5 h-0.5 border-t-2 border-dashed border-amber-400"></span>
+    <span class="text-slate-200 font-semibold">Supply Line</span>
+  </div>
+</div>
+
+<!-- Bottom-Right Quick Launch Prompt -->
+<div id="launch-bar" class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-20">
+  <button id="btn-launch" onclick="launchActiveMission()"
+    class="glass-gold bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition flex items-center gap-2">
+    <span>✈️</span>
+    <span id="launch-label">Deploy to Hub</span>
+  </button>
+</div>
+
+<!-- Tactical Mission Modal Overlay -->
+<div id="mission-modal" class="hidden glass glass-gold rounded-3xl p-5 sm:p-6">
+  <div class="flex items-start justify-between gap-3 mb-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <span id="m-flag" class="text-2xl"></span>
+        <div>
+          <div id="m-hub" class="font-black text-lg leading-tight text-white"></div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="m-meta" class="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"></div>
+            <span id="m-topic-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-200 border border-amber-400/30"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button onclick="closeMission()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+  </div>
+
+  <div class="mb-3">
+    <span id="m-badge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35"></span>
+  </div>
+  <p id="m-question" class="text-sm sm:text-base font-semibold text-white leading-relaxed mb-4"></p>
+  <div id="m-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+
+  <div id="m-feedback" class="hidden rounded-2xl p-3.5 text-sm border mb-4">
+    <div class="flex items-start gap-2.5">
+      <span id="m-fb-icon" class="text-lg leading-none mt-0.5"></span>
+      <div>
+        <div id="m-fb-title" class="font-black"></div>
+        <div id="m-fb-body" class="text-xs sm:text-sm mt-0.5 opacity-95"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-end gap-2.5">
+    <button id="m-next-btn" onclick="nextDestination()" class="hidden bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 font-black text-sm px-5 py-2.5 rounded-xl hover:brightness-110 active:scale-95 transition">
+      Next Destination →
+    </button>
+  </div>
+</div>
+
+<!-- Explorer & Parent Settings Modal -->
+<div id="settings-modal" class="hidden glass glass-gold rounded-3xl p-5 sm:p-6">
+  <div class="flex items-start justify-between gap-3 mb-3">
+    <div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Command &amp; Parent Controls</div>
+      <h2 class="text-xl font-black text-white">Expedition Settings</h2>
+      <p id="settings-subtitle" class="text-xs text-slate-300 mt-0.5">Explorer identity, math grade/topic filters, and parent/session controls.</p>
+    </div>
+    <button onclick="closeSettings()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex items-center gap-1.5 bg-slate-950/60 p-1 rounded-2xl border border-sky-400/20 mb-4 text-xs font-bold">
+    <button type="button" id="tab-explorer" onclick="switchSettingsTab('explorer')" class="flex-1 py-2 rounded-xl bg-sky-500/25 text-white border border-sky-400/40 transition">Explorer</button>
+    <button type="button" id="tab-curriculum" onclick="switchSettingsTab('curriculum')" class="flex-1 py-2 rounded-xl text-sky-200/80 hover:text-white transition">Grade &amp; Topics</button>
+    <button type="button" id="tab-parent" onclick="switchSettingsTab('parent')" class="flex-1 py-2 rounded-xl text-sky-200/80 hover:text-white transition">Parent Controls</button>
+  </div>
+
+  <!-- Tab 1: Explorer -->
+  <div id="panel-explorer">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+      <button type="button" id="card-boy" onclick="selectCharacter('boy')" class="char-card rounded-2xl p-4 text-left flex items-center gap-3.5">
+        <div id="preview-boy" class="w-16 h-16 shrink-0"></div>
+        <div class="min-w-0">
+          <div class="font-black text-base text-white flex items-center gap-1.5">
+            <span>Hei Hei</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/35">BOY</span>
+          </div>
+          <div class="text-xs text-amber-300 font-semibold mt-0.5">Cap &amp; Goggles Scout</div>
+          <div class="text-[11px] text-slate-300 mt-1">Steady route strategist</div>
+        </div>
+      </button>
+
+      <button type="button" id="card-girl" onclick="selectCharacter('girl')" class="char-card rounded-2xl p-4 text-left flex items-center gap-3.5">
+        <div id="preview-girl" class="w-16 h-16 shrink-0"></div>
+        <div class="min-w-0">
+          <div class="font-black text-base text-white flex items-center gap-1.5">
+            <span>Ching Ching</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/25 text-pink-200 border border-pink-400/35">GIRL</span>
+          </div>
+          <div class="text-xs text-amber-300 font-semibold mt-0.5">Visor &amp; Goggles Ranger</div>
+          <div class="text-[11px] text-slate-300 mt-1">Sharp telemetry navigator</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab 2: Grade & Topics -->
+  <div id="panel-curriculum" class="hidden space-y-4 mb-4">
+    <div>
+      <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">Difficulty / Grade Band</label>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button type="button" id="grade-y12" onclick="setGradeBand('y12')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 1–2<br><span class="text-[10px] text-sky-300 font-normal">小一・小二</span></button>
+        <button type="button" id="grade-y34" onclick="setGradeBand('y34')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 3–4<br><span class="text-[10px] text-sky-300 font-normal">小三・小四</span></button>
+        <button type="button" id="grade-y56" onclick="setGradeBand('y56')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 5–6<br><span class="text-[10px] text-sky-300 font-normal">小五・小六</span></button>
+        <button type="button" id="grade-y78" onclick="setGradeBand('y78')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">Year 7–8<br><span class="text-[10px] text-sky-300 font-normal">國一・國二</span></button>
+        <button type="button" id="grade-all" onclick="setGradeBand('all')" class="char-card rounded-xl p-2.5 text-center text-xs font-bold">All Grades<br><span class="text-[10px] text-sky-300 font-normal">全部年級</span></button>
+      </div>
+    </div>
+    <div>
+      <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">Maths Topic Filter</label>
+      <div id="topic-chips" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Parent Controls -->
+  <div id="panel-parent" class="hidden space-y-3 mb-4">
+    <div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-white">Show Hints &amp; Explanations</div>
+        <div class="text-[11px] text-slate-300">Display explorer reasoning after each answer</div>
+      </div>
+      <input id="opt-hints" type="checkbox" onchange="updateParentPrefs()" class="w-4 h-4 accent-amber-400">
+    </div>
+    <div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-white">Sound Effects</div>
+        <div class="text-[11px] text-slate-300">Synthesized launch &amp; chime feedback</div>
+      </div>
+      <input id="opt-sound" type="checkbox" onchange="updateParentPrefs()" class="w-4 h-4 accent-amber-400">
+    </div>
+    <div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-white">Daily Session Target</div>
+        <div class="text-[11px] text-slate-300">Hubs to secure in a study run</div>
+      </div>
+      <select id="opt-goal" onchange="updateParentPrefs()" class="bg-slate-950 border border-sky-400/30 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+        <option value="4">4 Hubs</option>
+        <option value="6">6 Hubs</option>
+        <option value="8">8 Hubs</option>
+        <option value="12">All 12 Hubs</option>
+      </select>
+    </div>
+    <div class="flex items-center justify-between gap-2 pt-1">
+      <button type="button" onclick="resetProgressOnly()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950/70 text-rose-200 border border-rose-400/30 hover:bg-rose-900/70 transition">
+        Reset Progress (Keep Explorer)
+      </button>
+      <span id="parent-stats" class="text-[11px] text-amber-300 font-semibold"></span>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 pt-3 border-t border-sky-400/20">
+    <span class="text-[11px] text-sky-200/80">Saved automatically to this browser</span>
+    <button onclick="closeSettings()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl hover:brightness-110 active:scale-95 transition">
+      Done
+    </button>
+  </div>
+</div>
+
+<!-- Country Characteristics Redeem Modal -->
+<div id="redeem-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Cultural Vault</div>
+        <h2 class="text-xl font-black text-white">Redeem Country Characteristics</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Spend expedition points earned from maths missions to unlock &amp; redeem country characteristics.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 font-black text-xs">
+          <span id="redeem-points">0</span> PTS
+        </div>
+        <button onclick="closeRedeem()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+    </div>
+    <div id="redeem-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+  </div>
+</div>
+
+
+<!-- Collection / Passport Modal -->
+<div id="collection-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Passport &amp; Tokens • 護照收藏</div>
+        <h2 id="col-title" class="text-xl font-black text-white">Collection</h2>
+        <p id="col-summary" class="text-xs text-slate-300 mt-0.5"></p>
+      </div>
+      <button onclick="closeCollection()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+    </div>
+    <div id="collection-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+  </div>
+</div>
+
+<!-- Flag & Capital Quiz Modal -->
+<div id="quiz-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-5 sm:p-6 max-w-lg w-full">
+    <div class="flex items-start justify-between gap-3 mb-3">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">World Geography Challenge • 國旗與首都</div>
+        <h2 class="text-xl font-black text-white">Flag &amp; Capital Test</h2>
+      </div>
+      <button onclick="closeCapitalQuiz()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+    </div>
+    <div class="text-center my-4 p-4 rounded-2xl bg-slate-900/70 border border-sky-400/25">
+      <div id="qz-flag" class="text-6xl mb-2">🇦🇺</div>
+      <div id="qz-country" class="text-lg font-black text-white"></div>
+      <div id="qz-prompt" class="text-xs text-sky-200 mt-1"></div>
+    </div>
+    <div id="qz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+    <div id="qz-feedback" class="text-xs font-bold text-amber-300 min-h-[20px] mb-3"></div>
+    <div class="flex justify-end">
+      <button onclick="nextCapitalQuiz()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 font-black text-xs">Next Flag →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div id="victory-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+  <div class="glass glass-gold rounded-3xl p-7 max-w-md w-full text-center">
+    <div class="text-5xl mb-3">👑</div>
+    <h2 class="text-2xl font-black text-white">Global Command Complete!</h2>
+    <p class="text-sky-200 text-sm mt-2">Atlas (阿特拉斯) salutes you! All 12 expedition hubs are linked by golden supply lines.</p>
+    <div class="grid grid-cols-2 gap-3 my-5">
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+        <div class="text-[10px] uppercase font-bold text-sky-300">Final Score</div>
+        <div id="v-score" class="text-2xl font-black text-amber-300 mt-1">0</div>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+        <div class="text-[10px] uppercase font-bold text-sky-300">Best Streak</div>
+        <div id="v-streak" class="text-2xl font-black text-emerald-300 mt-1">0🔥</div>
+      </div>
+    </div>
+    <button onclick="restartCampaign()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black py-3 rounded-2xl hover:brightness-110 transition">
+      New Expedition ↺
+    </button>
+  </div>
+</div>
+
 
 <script>
+
 // ========== helpers ==========
 const $=s=>document.querySelector(s);
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -2718,6 +3080,7 @@ if(!getPins().some(p=>p.id===S.loc))S.loc=S.home;
 renderMap();
 const today=new Date().toDateString();
 if(S.day!==today){S.day=today;S.tok+=10;save();renderMap();setTimeout(()=>toast('🎁 '+w('每日禮物 +10 🪙','Daily gift +10 🪙')),600)}
+
 </script>
 </body>
 </html>
