@@ -267,8 +267,7 @@ za|🇿🇦|南非|South Africa|比勒陀利亞|Pretoria|af|100|Sawubona|🦓|�
 ke|🇰🇪|肯亞|Kenya|內羅畢|Nairobi|af|100|Jambo|🦒|長頸鹿|Giraffe|☕|肯亞咖啡|Kenyan coffee
 ma|🇲🇦|摩洛哥|Morocco|拉巴特|Rabat|af|100|Salam|🏜️|撒哈拉沙漠|Sahara Desert|🫖|薄荷茶|Mint tea
 au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo|🥧|肉批|Meat pie
-nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('
-').map(l=>{const f=l.split('|');
+nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
 
 const flagImg = (id) => {
@@ -292,7 +291,7 @@ const flagImg = (id) => {
   };
   const unionJack = `<rect width="30" height="20" fill="#012169"/><path d="M0,0L30,20M30,0L0,20" stroke="#fff" stroke-width="3.6"/><path d="M0,0L30,20M30,0L0,20" stroke="#c8102e" stroke-width="1.8"/><path d="M15,0V20M0,10H30" stroke="#fff" stroke-width="6"/><path d="M15,0V20M0,10H30" stroke="#c8102e" stroke-width="3.6"/>`;
 
-  const S = {
+  const FLAGS = {
     hk: `<rect width="60" height="40" fill="#de2910"/><g transform="translate(30,20)">${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0,0 C-4,-5 -4,-11 0,-13 C4,-11 4,-5 0,0" fill="#fff"/><circle cx="0" cy="-7.5" r="0.9" fill="#de2910"/></g>`).join('')}</g>`,
     cn: `<rect width="60" height="40" fill="#de2910"/>${star5(10,10,5.5)}${star5(20,4,1.8,23)}${star5(24,8,1.8,45)}${star5(24,14,1.8,0)}${star5(20,18,1.8,23)}`,
     jp: `<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="11" fill="#bc002d"/>`,
@@ -328,7 +327,7 @@ const flagImg = (id) => {
     nz: `<rect width="60" height="40" fill="#00247d"/>${unionJack}${star5(45,7.5,2.3,0,'#fff')}${star5(45,7.5,1.4,0,'#cc142b')}${star5(38.5,17,2.1,0,'#fff')}${star5(38.5,17,1.3,0,'#cc142b')}${star5(51,15,2.1,0,'#fff')}${star5(51,15,1.3,0,'#cc142b')}${star5(45,32,2.6,0,'#fff')}${star5(45,32,1.6,0,'#cc142b')}`
   };
 
-  return `<svg viewBox="0 0 60 40" style="height:1em;width:1.5em;vertical-align:-0.15em;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);display:inline-block">${S[id] || ''}</svg>`;
+  return `<svg viewBox="0 0 60 40" style="height:1em;width:1.5em;vertical-align:-0.15em;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);display:inline-block">${FLAGS[id] || ''}</svg>`;
 };
 
 const START_IDS = ['us', 'au', 'hk'];
