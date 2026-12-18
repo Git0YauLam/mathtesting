@@ -2534,7 +2534,7 @@ function answer(i, btn, forceOk) {
   G.lock = true;
   const q = G.q;
   const ok = forceOk !== undefined ? forceOk : String(q.c[i]) === String(q.a);
-  if (q.tid) { const s = S.st[q.tid] ||; s[1]++; if (ok) s[0]++; S.st[q.tid] = s; }
+  if (q.tid) { const s = S.st[q.tid] || [0, 0]; s[1]++; if (ok) s[0]++; S.st[q.tid] = s; }
 
   if (ok) {
     G.ok++; G.streak++; let e = S.diff * G.mult; if (G.streak % 5 === 0) e += 3; G.earn += e; S.tok += e;
